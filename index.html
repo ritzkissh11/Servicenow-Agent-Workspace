@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecOps Agent Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: enterprise agent workspace — dense, calm, precise; follows the "Agent Workspace — Design System" Figma frames 01–08.
+IDEA: a working Security Operations agent workspace whose AI assistant acts on the queue.
+PICTURE: the workspace itself — dashboard, lists, preview drawer, incident overview, AI drawer, classic playbook and observables forms.
+COLOUR and TYPE: Figma tokens (chrome #273e42, primary #51826f, accent #00798e, AI #04941c, critical #c83d37); "Next" screens in Lato, "Classic" screens in Source Sans 3.
+LAYOUT: app shell (header, rail, record tabs), scrolling views, right AI drawer.
+*/
+:root{color-scheme:light;
+--hd:#273e42;--rail:#2c3537;--rail-on:#1b866d;--page:#fff;--sub:#f6f7f7;--muted:#e4e6e7;--badge:#d8d8d8;--sec:#eff1f1;
+--ink:#333;--strong:#181b1c;--t2:#666;--t3:#797979;--ph:#999;--line:#dfe2e2;--line2:#c9cdce;--input:#999;
+--link:#477d8c;--accent:#00798e;--pri:#51826f;--pri-b:#3f6255;--tab:#6a9485;--crit:#c83d37;--crit-s:#f2cecd;--mal:#b1584e;
+--ai:#04941c;--ai-link:#0482a1;--ai-a:#036657;--ai-b:#04a109;--sel:#e6efec;
+--next:"Lato",system-ui,sans-serif;--classic:"Source Sans 3",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/20px var(--next);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.classic{font-family:var(--classic)}
+a{color:var(--link);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+svg.i{width:18px;height:18px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.s{width:14px;height:14px}
+#app{display:grid;grid-template:"hd hd" 36px "rail tabs" 37px "rail main" 1fr/36px 1fr;height:100%}
+#hd{grid-area:hd;background:var(--hd);color:#fff;display:flex;align-items:center;padding:0 8px 0 12px;gap:6px}
+.logo{font-size:18px;letter-spacing:.2px;cursor:pointer;margin-right:auto}
+.hbtn{background:none;border:0;color:#fff;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:30px;border-radius:4px;gap:2px;padding:0 4px}
+.hbtn:hover{background:#38545a}
+.badge{position:absolute;top:2px;right:4px;background:#d63c3c;color:#fff;font-size:8px;border-radius:5px;padding:0 3px;line-height:11px}
+#rail{grid-area:rail;background:var(--rail);display:flex;flex-direction:column;align-items:center}
+#rail button{width:36px;height:36px;border:0;background:none;color:#d7dede;cursor:pointer;display:grid;place-items:center}
+#rail button.on{background:var(--rail-on);color:#fff}
+#rail .bot{margin-top:auto;margin-bottom:6px}
+#tabs{grid-area:tabs;background:#fff;border-bottom:1px solid var(--line2);display:flex;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 12px;border-right:1px solid var(--line2);cursor:pointer;font-size:14px;white-space:nowrap;border-top:3px solid transparent;font-weight:700;color:var(--strong);flex:none}
+.tab.inc{min-width:186px}.tab.on.inc{border-top-color:var(--link)}
+.tab .x{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--t2);padding:2px;border-radius:50%;display:grid}
+.tab .x:hover{background:var(--sub)}
+.tab.plus{width:50px;justify-content:center;font-weight:400;color:var(--t2)}
+.tab.more{margin-left:auto;border-right:0;border-left:1px solid var(--line2);width:44px;justify-content:center;color:var(--t2)}
+#main{grid-area:main;overflow:auto;position:relative}
+.view{padding:14px 12px 30px}
+h1{font-size:20px;line-height:28px;font-weight:400;margin:0;color:var(--strong)}
+h2{font-size:14px;font-weight:400;margin:0 0 8px;color:var(--strong)}
+.muted{color:var(--t2)}.faint{color:var(--t3)}.small{font-size:12px;line-height:16px}.red{color:var(--crit)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:4px;min-height:26px;padding:0 12px;cursor:pointer;white-space:nowrap;font-size:14px}
+.btn:hover{background:#eef6f7}
+.btn.p{background:var(--pri);border-color:var(--pri-b);color:#fff}.btn.p:hover{background:var(--pri-b)}
+.btn.g{background:var(--muted);border-color:var(--line2);color:var(--strong)}.btn.g:hover{background:#d8dbdc}
+.btn.w{border-color:var(--line2);color:var(--strong)}.btn.w:hover{background:var(--sub)}
+.btn.aib{background:linear-gradient(90deg,var(--ai-a),var(--ai-b));border-color:var(--ai-a);color:#fff}
+.btn.aib:disabled{opacity:.5;cursor:default}
+.btn.dng{border-color:var(--crit);color:var(--crit)}
+.btn.sm{min-height:24px;padding:0 9px;font-size:13px}
+.btn.ico{padding:0;width:28px;min-height:26px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pill.bg{background:var(--crit-s);padding:1px 7px;border-radius:2px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.risk{display:inline-flex;align-items:center;gap:7px;padding:1px 9px;border-radius:2px;background:var(--crit-s)}
+.risk.lo{background:var(--muted)}
+.count{background:var(--badge);border-radius:2px;padding:0 5px;font-size:13px;line-height:18px;color:var(--strong)}
+table{border-collapse:collapse;width:100%}
+th{font-size:9px;line-height:12px;font-weight:600;letter-spacing:.36px;color:var(--t2);text-align:left;padding:14px 10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;text-transform:uppercase;user-select:none}
+.next th{font:400 12px/16px var(--next);letter-spacing:.3px;padding:10px 12px}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+td{padding:9px 10px;height:38px;vertical-align:middle}
+.next td{padding:9px 12px}
+tbody tr:nth-child(even){background:var(--sub)}
+tbody tr.row{cursor:pointer}tbody tr.row:hover{background:var(--sel)}
+tr.selrow{background:#e2ecea!important}
+.scroll{overflow-x:auto}
+input[type=checkbox]{width:13px;height:13px;accent-color:var(--pri);cursor:pointer;margin:0}
+.inp{width:100%;border:0;border-bottom:1px solid var(--input);background:transparent;padding:4px 0 8px;font-size:14px;border-radius:0;appearance:none;-webkit-appearance:none}
+select.inp,select.box{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;padding-right:26px;cursor:pointer}select.box{appearance:none;-webkit-appearance:none}
+.inp:focus{outline:none;border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+textarea.inp{resize:vertical}
+.box{border:1px solid var(--line2);border-radius:2px;padding:8px 10px;width:100%;background:#fff;font-size:14px}
+textarea.box{resize:vertical;min-height:52px}
+.lbl{font-size:11px;line-height:14px;color:var(--t2);margin:16px 0 6px;display:block}
+.pg{display:flex;gap:4px;align-items:center}
+.pg button{border:0;background:none;min-width:24px;height:24px;cursor:pointer;border-radius:2px;color:var(--strong);display:grid;place-items:center}
+.pg button.on{background:var(--muted)}.pg button:disabled{opacity:.35;cursor:default}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-top:1px solid var(--line2);background:#fff;flex-wrap:wrap}
+.disp{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:8px}.disp b{font-weight:400;color:var(--strong);font-size:14px}
+/* ---------- dashboard (Next) ---------- */
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.sec{background:var(--sec);border-radius:6px;padding:12px}
+.card{background:#fff;border-radius:4px;padding:12px}
+.kpis{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.65fr);gap:12px}.kpis .card{padding:10px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{border:1px solid var(--line2);border-radius:2px;padding:5px 8px 7px;cursor:pointer;background:#fff;text-align:left;width:100%;display:block;font-family:var(--next)}
+.k:hover{border-color:var(--accent);background:#f6fbfb}
+.k span{display:block;font-size:13px;color:var(--t2);line-height:18px}
+.k b{display:block;font-size:24px;font-weight:400;line-height:32px;color:var(--strong)}
+.k small{font-size:13px;color:var(--t2);white-space:nowrap}.k b.red,.k small.red{color:var(--crit)}.k.r b,.k.r small{color:var(--crit)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:12px;align-items:stretch}.charts .sec{display:flex;flex-direction:column}.charts .sec>.card{flex:1}
+.bars{display:flex;flex-direction:column}.bars .rows{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:170px}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:0 6px;align-items:center;font-size:13px;line-height:17px}
+.bars .r{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;font-size:11px;line-height:16px;color:var(--t2)}
+.bars .r span{text-align:right}
+.bars .t{display:flex;align-items:center;gap:6px}.bars .t div{display:flex;height:14px}.bars .t i{display:block;height:100%}
+.bars .t b{color:var(--strong);font-weight:700;font-size:11px}
+/* ---------- AI ---------- */
+.ai{display:flex;flex-direction:column;background:var(--sec);border-radius:6px;min-height:0}
+.ai .top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;font-size:14px;color:var(--strong)}
+.ring{width:12px;height:12px;border-radius:50%;border:3px solid var(--ai);flex:none;display:inline-block}
+.ring.lg{width:20px;height:20px;border-width:5px;margin-top:2px}
+.ai .msgs{flex:1;overflow:auto;padding:0 12px;display:flex;flex-direction:column;gap:8px}
+.ai .m{background:#fff;border-radius:2px;padding:8px 12px 10px;display:grid;grid-template-columns:20px 1fr;gap:0 10px}
+.ai .m .h{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--t2);gap:8px}
+.ai .m .h b{color:var(--strong);font-weight:400}
+.ai .m .b{grid-column:2;font-size:14px;line-height:20px;color:var(--strong)}
+.ai.home .m .b{font-size:14px}
+.ai .m .b ul,.ai .m .b ol{margin:4px 0;padding-left:18px}.ai .m .b li{margin:2px 0}
+.ai .m .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ai .me{display:flex;gap:10px;align-items:baseline;padding:6px 12px;color:var(--strong);font-size:14px}
+.ai .me:before{content:"";width:8px;height:8px;border-radius:50%;background:#333;flex:none;transform:translateY(-1px)}
+.ai .sugs{display:grid;gap:6px}
+.ai .sug{background:#fff;border:1px solid var(--line);border-radius:2px;padding:9px 8px;display:flex;justify-content:space-between;align-items:center;color:var(--ai-link);cursor:pointer;text-align:left;width:100%;font-size:14px;font-family:var(--next)}
+.ai .sug:hover{background:#f3fafb;border-color:#b9dbe2}
+.ai form{margin:12px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:3px 4px 3px 12px;border:1px solid var(--line2)}
+.ai form input{border:0;flex:1;outline:none;padding:5px 0;font-size:14px}
+.ai form input::placeholder{color:var(--ph)}
+.ai form .snd{width:24px;height:24px;border-radius:50%;border:0;padding:0;line-height:0;background:var(--ai);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ai form .att{background:none;border:0;color:var(--ph);display:grid;cursor:pointer;padding:0}
+.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7c8a8b;margin-right:3px;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+#drawer{position:fixed;top:129px;right:60px;bottom:0;width:404px;max-width:calc(100vw - 48px);box-shadow:0 4px 24px rgba(0,0,0,.16);z-index:20;border-radius:8px 8px 0 0;display:none;background:#f3f4f4}
+#drawer.on{display:flex}
+#drawer.big{top:73px;right:0;width:min(760px,100vw - 40px)}
+#drawer .top{padding:14px 14px 10px}
+/* ---------- list (Classic) ---------- */
+.lwrap{display:grid;grid-template:"back back" auto "nav main" 1fr/208px minmax(0,1fr);height:100%}
+.lback{grid-area:back;padding:12px 16px 4px}
+.lback a{color:var(--strong);display:inline-flex;gap:10px;align-items:center}
+.fnav{grid-area:nav;padding:12px 16px 12px 16px;border-right:1px solid var(--line2);overflow:auto}
+.fnav h2{font-weight:600;margin:10px 0 12px}
+.fnav button{all:unset;display:block;width:100%;box-sizing:border-box;padding:9px 8px;border-radius:2px;cursor:pointer;margin:0 0 0;font-size:14px}
+.fnav button:hover{background:var(--sub)}.fnav button.on{background:var(--sel)}
+.fnav .grp{font-size:11px;color:var(--t3);margin:16px 8px 4px}
+.lmain{grid-area:main;display:flex;flex-direction:column;min-height:0;position:relative}
+.lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px 0}
+.lhead h1{font-size:28px;line-height:36px;display:flex;align-items:center;gap:10px}
+.srch{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line2);padding:4px 2px;width:156px;margin-right:12px}
+.srch input{border:0;outline:none;width:100%;background:transparent;font-size:14px}
+.lsub{padding:2px 16px 14px 38px;color:var(--t2);display:flex;gap:8px;align-items:center}
+.ltable{flex:1;overflow:auto}
+.lmain .foot{position:sticky;bottom:0}
+.preview{position:absolute;top:-40px;right:0;bottom:0;left:94px;background:#fff;border-left:1px solid var(--line2);box-shadow:-4px 0 12px rgba(0,0,0,.05);display:grid;grid-template-rows:1fr auto;z-index:5}
+.pcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.pcols>div{padding:16px 16px;overflow:auto;border-right:1px solid var(--line2)}
+.pcols>div:last-child{border-right:0}
+.pcols h2{font-size:20px;line-height:26px;margin-bottom:14px}
+.pfoot{display:flex;justify-content:flex-end;gap:12px;padding:12px 12px;border-top:1px solid var(--line2)}
+.pfoot .btn{min-height:28px;min-width:96px}
+.obsl .hd{display:flex;justify-content:space-between;font-size:9px;font-weight:600;letter-spacing:.36px;color:var(--t2);padding:6px 12px 10px;border-bottom:1px solid var(--line2)}
+.obsl .r{display:flex;justify-content:space-between;padding:9px 12px;gap:8px}
+.obsl .r:nth-child(even){background:var(--sub)}
+.mal{color:var(--mal)}
+.pv{all:unset;cursor:pointer;color:#8a9395;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin:-2px 6px 0 -4px;vertical-align:middle}.pv:hover{color:var(--accent);background:#e3f1f3}.pv.on{color:#fff;background:var(--accent)}.pv:focus-visible{outline:2px solid var(--accent)}
+/* activity */
+.act{background:var(--sub);border-radius:2px;padding:9px 12px;display:grid;grid-template-columns:24px 1fr;gap:0 12px;margin-bottom:8px}
+.act .av{width:24px;height:24px;border-radius:50%;background:var(--badge);margin-top:1px}
+.act .av.me{background:#b9d3c9}.act .av.sys{background:#cfd8db}
+.act .h{display:flex;justify-content:space-between;gap:0 10px;color:var(--strong);flex-wrap:wrap}.act .h span{color:var(--t2);white-space:nowrap}
+.act .b{grid-column:2;color:var(--strong);overflow-wrap:anywhere}
+.act .pb{grid-column:2;font-size:11px;color:var(--link)}
+.act.plain{background:none}
+.cbox{border:1px solid var(--line2);border-radius:2px;position:relative;background:#fff}
+.cbox textarea{border:0;width:100%;min-height:62px;padding:8px 82px 8px 8px;resize:vertical;outline:none;font-size:14px}
+.cbox textarea::placeholder{color:var(--ph)}
+.cbox .btn{position:absolute;right:12px;top:8px}
+.btn.post{border-color:#8fc4cf;color:#7ab3bf}.btn.post.ok{border-color:var(--accent);color:var(--accent)}
+/* ---------- incident overview (Next) ---------- */
+.ihead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ihead>div{flex:none}.ihead h1{flex:1 1 380px;display:flex;gap:10px;align-items:center;font-size:24px;line-height:32px}
+.info{display:flex;gap:6px 44px;flex-wrap:wrap;margin:10px 0 14px}
+.info div{font-size:13px;color:var(--t2);line-height:18px}.info div b{display:block;font-size:14px;color:var(--strong);font-weight:400;margin-top:4px}
+.tl{display:flex;align-items:flex-start;overflow-x:auto;padding:6px 0 0}
+.tl .st{flex:1;min-width:84px;text-align:center;font-size:10px;line-height:13px;position:relative;color:var(--strong)}
+.tl .st:before{content:"";position:absolute;top:5px;left:-50%;width:100%;height:1px;background:var(--line2)}
+.tl .st:first-child:before{display:none}
+.tl .st em{position:absolute;top:1px;left:calc(50% + 21px);font-style:normal;font-size:8px;line-height:10px;color:var(--t2);background:#fff;padding:0 2px;z-index:1}
+.tl .c{width:11px;height:11px;border-radius:50%;border:1px solid #6f7778;background:#fff;margin:0 auto 4px;position:relative;z-index:1;display:grid;place-items:center}
+.tl .d .c{background:#1b7f9e;border-color:#1b7f9e}
+.tl .d .c:after{content:"";width:4px;height:2px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(0,-1px)}
+.tl .bad .c{background:var(--crit);border-color:var(--crit)}.tl .bad .c:after{content:"!";color:#fff;font-size:8px;font-weight:700;border:0;transform:none;width:auto;height:auto;line-height:1}
+.tl .cur .c{border:1.5px solid #1b7f9e;background:#e7f3f6}
+.tl small{display:block;color:var(--t2);font-size:8px;line-height:12px;margin-top:2px}
+.igrid{display:grid;grid-template-columns:64px minmax(0,1fr) 316px 26px;gap:8px;align-items:stretch;margin-top:8px}.igrid>.tools,.cgrid>.tools{align-self:start}
+.side{display:flex;flex-direction:column}.pgbar{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line2);padding-top:10px;margin-top:auto;flex-wrap:wrap}
+.vnav{background:#fff;border-radius:4px;padding:4px;display:flex;flex-direction:column;gap:4px}
+.vnav button{all:unset;box-sizing:border-box;width:56px;height:56px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:8px;line-height:10px;text-align:center;padding:4px 2px;border-radius:4px;cursor:pointer;color:#555;overflow:hidden}
+.vnav button svg{width:16px;height:16px;stroke-width:1.4}
+.vnav button:hover{background:var(--sub)}.vnav button.on{background:#d9ecf1;color:#1b6f86}
+.hl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:var(--sec);padding:8px;border-radius:4px}
+.hl .k{min-height:80px}
+.tools{display:flex;flex-direction:column;gap:12px;color:var(--t2);padding-top:12px;align-items:center}
+.tools button{all:unset;cursor:pointer;display:grid}
+.email{background:#fff;border-radius:4px;padding:16px 12px 14px}
+.email .f{border-bottom:1px solid var(--line2);padding:2px 0 10px;font-size:14px;overflow-wrap:anywhere;color:var(--strong)}
+.email .lbl{font-size:13px;margin-top:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.tagc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:12px;padding:2px 8px;font-size:13px;margin:0 4px 4px 0;background:#fff}
+.tagc button{all:unset;cursor:pointer;color:var(--t2);font-size:12px}
+.mmenu{position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--line2);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:10;min-width:220px;padding:4px;font-size:14px}
+.mmenu button{all:unset;display:block;padding:8px 12px;cursor:pointer;border-radius:2px;width:100%;box-sizing:border-box}
+.mmenu button:hover{background:var(--sub)}
+/* ---------- classic form (Playbook / Observables / Details) ---------- */
+.cf{display:flex;flex-direction:column;min-height:100%}
+.cf .chip{display:inline-block;border:1px solid var(--line2);border-bottom:0;padding:6px 12px;margin:16px 0 0 20px;font-size:14px;color:var(--strong);background:#fff;align-self:flex-start}
+.cf .top{border-top:1px solid var(--line2);padding:12px 20px 0}
+.cf .th{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cf .th h1{flex:1 1 400px;font-size:26px;line-height:32px;display:flex;gap:12px;align-items:center}
+.cf .th .btn{min-height:26px}
+.cf .flds{display:flex;gap:4px 0;flex-wrap:wrap;margin:12px 0 14px;align-items:flex-end}
+.cf .flds div{width:140px;font-size:11px;color:var(--t2)}.cf .flds div b{display:block;font-size:14px;font-weight:400;color:var(--strong);margin-top:6px}
+.cf .flds .chev{all:unset;cursor:pointer;color:var(--accent);margin-left:6px;display:grid}
+.htabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line2);padding:0 0;scrollbar-width:thin}
+.htabs button{all:unset;padding:12px 10px 10px;cursor:pointer;white-space:nowrap;font-size:14px;color:var(--strong);border-bottom:2px solid transparent}
+.htabs button:hover{color:var(--tab)}.htabs button.on{color:var(--tab);border-bottom-color:var(--tab)}
+.cbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr) 26px;flex:1}
+.cbody.wide{grid-template-columns:minmax(0,1fr) 300px 26px}.side p,.side .muted{font-size:13px}.side>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side>p svg{vertical-align:middle;width:12px;height:12px}.qbox .tc .row2 .meta-x{display:none}
+.cbody>.l{padding:16px 20px 20px;border-right:1px solid var(--line2);min-width:0}
+.cbody>.r{padding:16px 20px;min-width:0}
+.cbody.obs>.l{padding:16px 0 0}
+.cf h3{font-size:20px;line-height:26px;font-weight:400;margin:0;color:var(--strong)}
+.stage{border:1px solid var(--line2);margin-bottom:12px;background:#fff}
+.stage>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;cursor:pointer;font-size:16px;color:var(--strong)}
+.stage>button .rg{width:9px;height:9px;border-radius:50%;border:1px solid #555}
+.stage.done>button .rg{background:var(--pri);border-color:var(--pri)}
+.stage.cur>button .rg{border:2px solid var(--accent)}
+.stage .cnt{margin-left:auto;font-size:14px;color:var(--t2)}
+.stage .tasks{background:var(--sub);padding:4px 16px 16px}
+.task{margin-top:12px}
+.task .tt{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--strong)}
+.task.ok .tt span{color:var(--t3);text-decoration:line-through}
+.task .tc{background:#fff;border:1px solid var(--line2);padding:12px 16px;margin:10px 0 0}
+.task .tc .ty{font-size:11px;color:var(--t2)}
+.task .tc p{margin:6px 0 0;color:var(--strong)}
+.task .tc .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:11px;color:var(--t2)}
+.tck{all:unset;width:14px;height:14px;border:1px solid #777;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;background:#fff}
+.tck.on{background:var(--pri);border-color:var(--pri)}.tck.on:after{content:"";width:5px;height:3px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.ans .btn.on{background:var(--pri);color:#fff;border-color:var(--pri-b)}
+.qtabs{display:flex;gap:4px;margin:16px 0 14px;border-bottom:1px solid var(--line)}
+.qtabs button{all:unset;padding:8px 16px;cursor:pointer;color:var(--strong);border-bottom:2px solid transparent}
+.qtabs button.on{color:var(--tab);border-bottom-color:var(--tab)}
+.qbox{border:1px solid var(--line2);padding:8px}
+.atb{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin:10px 0;color:var(--t2)}
+.cf .top{border-top:0;padding:14px 20px 0}
+.cwrap{margin:4px 16px 16px;padding:8px}
+.cwrap .tlc{padding:12px 12px 6px;margin-bottom:8px}
+.cgrid{display:grid;grid-template-columns:64px minmax(0,1fr) 26px;gap:8px;align-items:stretch}
+.cgrid .vnav{font-family:var(--next)}
+.cpanel{padding:0;display:flex}.cpanel>.cbody{min-height:720px}
+.cbody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);flex:1}
+.cbody.wide{grid-template-columns:minmax(0,1fr) 296px}
+.cbody>.l{padding:20px 20px 20px;border-right:1px solid var(--line2);min-width:0}
+.cbody>.r{padding:20px 20px;min-width:0;display:flex;flex-direction:column}
+.cbody>.l{display:flex;flex-direction:column}.cbody.obs>.l>.scroll{flex:1}
+.cbody{grid-template-columns:minmax(0,1fr) minmax(300px,480px)}.cbody.wide{grid-template-columns:minmax(0,1fr) 316px}
+.cbody.obs>.l{padding:20px 0 0}
+/* modal + toast */
+#modal{position:fixed;inset:0;background:rgba(20,30,30,.45);display:none;place-items:center;z-index:50;padding:16px}
+#modal.on{display:grid}
+#modal .dlg{background:#fff;border-radius:6px;width:min(500px,100%);padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+#modal h2{font-size:18px;line-height:24px}
+#modal .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#273e42;color:#fff;padding:10px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:8px;align-items:center;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast i{width:8px;height:8px;border-radius:50%;background:#4fd86a;flex:none}
+#umenu{position:fixed;top:36px;right:6px;z-index:40;display:none}#umenu.on{display:block}
+@media(max-width:1180px){.dash{grid-template-columns:1fr}.dash>.ai{position:static!important;height:560px!important}.igrid{grid-template-columns:56px minmax(0,1fr)}.igrid>.side,.igrid>.tools{grid-column:2}.tools{flex-direction:row;padding:0}.hl{grid-template-columns:repeat(3,minmax(0,1fr))}.preview{left:0}.pcols{grid-template-columns:1fr;overflow:auto}.pcols>div{overflow:visible;border-right:0;border-bottom:1px solid var(--line2)}.cbody,.cbody.wide{grid-template-columns:minmax(0,1fr)}.cbody>.l{border-right:0;border-bottom:1px solid var(--line2)}.cbody .tools{display:none}.cgrid{grid-template-columns:56px minmax(0,1fr)}.cgrid>.tools{display:none}}
+@media(max-width:760px){.kpis,.charts{grid-template-columns:1fr}.lwrap{grid-template:"back" auto "nav" auto "main" 1fr/1fr;height:auto}.fnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line2);padding:4px 8px}.fnav button{width:auto;white-space:nowrap}.fnav h2,.fnav .grp{display:none}.two{grid-template-columns:1fr}.hl{grid-template-columns:repeat(2,minmax(0,1fr))}.view{padding:12px 8px}.hbtn.opt{display:none}.lhead h1{font-size:22px}.srch{width:100%}.cf .flds div{width:50%}#drawer{right:0;width:100%;max-width:100%;top:73px}}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hd">
+    <div class="logo" data-act="go" data-to="home" role="link" aria-label="Home">LOGO</div>
+    <button class="hbtn" data-act="go" data-to="list-all" aria-label="Search incidents"><svg class="i"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></button>
+    <button class="hbtn opt" data-act="say" data-m="Softphone: no active calls" aria-label="Phone"><svg class="i"><path d="M4 3h3l1.5 4-2 1.2a8 8 0 0 0 3.3 3.3L11 9.5l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 2.5 4.6 1.5 1.5 0 0 1 4 3z"/></svg></button>
+    <button class="hbtn opt" data-act="say" data-m="Inbox is empty" aria-label="Inbox"><svg class="i"><path d="M2.5 10.5 4.5 4h9l2 6.5V15h-13zM2.5 10.5h4l1 2h3l1-2h4"/></svg></button>
+    <button class="hbtn" data-act="notif" aria-label="Notifications"><svg class="i"><path d="M5 13V8.5a4 4 0 0 1 8 0V13l1.5 1.5h-11zM7.5 16.5h3"/></svg><span class="badge" id="nbadge">6</span></button>
+    <button class="hbtn" data-act="umenu" aria-label="User menu"><svg class="i"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="7.2" r="2.4"/><path d="M4.4 14c1.1-1.8 2.7-2.6 4.6-2.6s3.5.8 4.6 2.6"/></svg><svg class="i s"><path d="m4 6 3.5 3.5L11 6"/></svg></button>
+  </header>
+  <nav id="rail">
+    <button id="rhome" data-act="go" data-to="home" aria-label="Home"><svg class="i"><path d="M3 8.5 9 3.5l6 5V15h-4.2v-4H7.2v4H3z"/></svg></button>
+    <button id="rlist" data-act="go" data-to="list-all" aria-label="Incident lists"><svg class="i"><path d="M6.5 5h9M6.5 9h9M6.5 13h9M3 5h.6M3 9h.6M3 13h.6"/></svg></button>
+    <button class="bot" data-act="say" data-m="Softphone: no active calls" aria-label="Phone"><svg class="i" style="width:16px"><path d="M4 3h3l1.5 4-2 1.2a8 8 0 0 0 3.3 3.3L11 9.5l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 2.5 4.6 1.5 1.5 0 0 1 4 3z"/></svg></button>
+  </nav>
+  <div id="tabs" role="tablist"></div>
+  <main id="main"></main>
+</div>
+<aside id="drawer" class="ai" aria-label="Now AI Assist"></aside>
+<div id="umenu"><div class="mmenu" style="position:static"><button data-act="reset">Reset demo data</button><button data-act="go" data-to="home">Go to dashboard</button></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div id="toast" role="status"><i></i><span id="ttxt"></span></div>
+<script>
+{
+const ME='Avinash', KEY='secops-agent-ws-v2', H=3600e3;
+const STATES=['Draft','Analysis','Contain','Eradicate','Recover','Review','Closed'];
+const STAGES=STATES.slice(1);
+const PRI={1:'1 - Critical',2:'2 - High',3:'3 - Moderate',4:'4 - Low',5:'5 - Planning'};
+const CATS=['Phishing','Unauthorized Access','Malware','Failed Login','Policy Violation','Others'];
+const ANALYSTS=[['Eric Stewart','Phishing'],['Gwen Broaden','Phishing'],['Odessa Segal','Unauthorized Access'],['Priya Nair','Malware'],['Marcus Lee','Failed Login'],['Akhila Managoli','Policy Violation']];
+const SC={Draft:'#65acda',Analysis:'#c9b90b',Contain:'#77b27c',Eradicate:'#ebba75',Recover:'#dd8581',Review:'#9297e1',Closed:'#48c1f2',Cancelled:'#9f9f9f'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const now=()=>Date.now();
+const p2=n=>String(n).padStart(2,'0');
+const ago=t=>{const m=Math.max(1,Math.round((now()-t)/6e4));return m<60?m+' m ago':m<1440?Math.round(m/60)+' hrs ago':Math.round(m/1440)+' days ago'};
+const longT=t=>{const d=new Date(t);return d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const shortT=t=>{const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const iso=(t,c)=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}${c?',':''} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const S=(d,w=18,x='')=>`<svg class="i" viewBox="0 0 18 18" style="width:${w}px;height:${w}px" ${x}>${d}</svg>`;
+const I={
+ chev:S('<path d="m6 4 5 5-5 5"/>',16), down:S('<path d="m4 6.5 5 5 5-5"/>',14), up:S('<path d="m4 11.5 5-5 5 5"/>',14),
+ x:S('<path d="m5 5 8 8M13 5l-8 8"/>',12), xc:S('<circle cx="9" cy="9" r="6.5"/><path d="m6.7 6.7 4.6 4.6M11.3 6.7l-4.6 4.6"/>',14),
+ send:S('<path d="M9 14V4M5 8l4-4 4 4"/>',14), spark:S('<path d="M9 2.5 10.6 7.4 15.5 9l-4.9 1.6L9 15.5l-1.6-4.9L2.5 9l4.9-1.6z" fill="currentColor" stroke="none"/>',13),
+ tag:S('<path d="M3 9.6V3h6.6l6 6-6.6 6.6z"/><circle cx="6.2" cy="6.2" r="1"/>',18,'style="color:#00798e"'), back:S('<path d="M15 9H3.5M8 4.5 3.5 9 8 13.5"/>',16),
+ plus:S('<path d="M9 3.5v11M3.5 9h11"/>',14), ref:S('<path d="M14.5 9a5.5 5.5 0 1 1-1.8-4.1M14.5 3.5v3h-3"/>',13,'style="color:#00798e"'),
+ exp:S('<path d="M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5"/>',16), clip:S('<path d="m14 8.5-5.3 5.3a3 3 0 0 1-4.2-4.2l5.9-5.9a2 2 0 0 1 2.8 2.8l-5.9 5.9a1 1 0 0 1-1.4-1.4L11 5.8"/>',15),
+ more:S('<circle cx="4" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="14" cy="9" r="1" fill="currentColor"/>',16),
+ lines:S('<path d="M6 5h9M6 9h9M6 13h9M3 5h.5M3 9h.5M3 13h.5"/>',14,'style="color:#666"'), gear:S('<circle cx="9" cy="9" r="2.3"/><path d="M9 2.5v2M9 13.5v2M2.5 9h2M13.5 9h2M4.4 4.4l1.4 1.4M12.2 12.2l1.4 1.4M4.4 13.6l1.4-1.4M12.2 5.8l1.4-1.4"/>',15),
+ filt:S('<path d="M3 4h12l-4.6 5.5V14l-2.8 1.2V9.5z"/>',15), srch:S('<circle cx="8" cy="8" r="4.5"/><path d="m11.5 11.5 3.5 3.5"/>',13,'style="color:#999"'),
+ home:S('<path d="M3 8.5 9 3.5l6 5V15h-4.2v-4H7.2v4H3z"/>',14),
+ ov:S('<rect x="3" y="3" width="5" height="5" rx=".8"/><rect x="10" y="3" width="5" height="5" rx=".8"/><rect x="3" y="10" width="5" height="5" rx=".8"/><rect x="10" y="10" width="5" height="5" rx=".8"/>'),
+ doc:S('<rect x="4" y="2.5" width="10" height="13" rx="1"/><path d="M6.8 6h4.4M6.8 9h4.4M6.8 12h2.4"/>'),
+ tgt:S('<circle cx="9" cy="9" r="5.5"/><circle cx="9" cy="9" r="2"/>'),
+ usr:S('<circle cx="7" cy="6.5" r="2.4"/><path d="M2.5 14.5c.5-2.3 2.2-3.6 4.5-3.6s4 1.3 4.5 3.6M11.8 4.3a2.4 2.4 0 0 1 0 4.5M13.3 11c1.3.6 2 1.8 2.2 3.5"/>'),
+ rel:S('<circle cx="9" cy="9" r="1.8"/><path d="M9 2.5v4.7M9 10.8v4.7M2.5 9h4.7M10.8 9h4.7"/>'),
+ info:S('<circle cx="9" cy="9" r="6.5"/><path d="M9 8.3v4M9 5.8v.1"/>',15),
+ cap:S('<path d="M2 7 9 4l7 3-7 3zM5 8.5v3.5c2.5 1.5 5.5 1.5 8 0V8.5"/>',15)
+};
+
+/* ---------- data ---------- */
+const TD={
+ 'Acknowledge receipt of the incident to the submitting user':'Notify the submitting user that the report was received.',
+ 'Check if there are any malicious observables':'Review the observables and confirm whether any are malicious.',
+ 'Triage the alert and confirm scope':'Review alert details, affected assets and blast radius.',
+ 'Block malicious URLs at the web proxy':'Push malicious URLs and domains to the proxy block list.',
+ 'Quarantine the email from all mailboxes':'Search and purge the message from every recipient mailbox.',
+ 'Isolate affected hosts from the network':'Place affected endpoints in network isolation via EDR.',
+ 'Disable compromised accounts':'Disable the accounts and revoke active sessions.',
+ 'Remove payload from affected endpoints':'Run a targeted scan and remove the dropped payload.',
+ 'Reset credentials of affected users':'Force password reset and re-enrol MFA for affected users.',
+ 'Remove threat artifacts and persistence':'Delete artifacts, scheduled tasks and registry persistence.',
+ 'Restore endpoints from clean image':'Re-image endpoints and return them to service.',
+ 'Confirm normal mail flow':'Verify mail flow and lift temporary transport rules.',
+ 'Restore services and monitor for 24 hours':'Bring services back and watch for recurrence.',
+ 'Complete post incident review':'Capture root cause, timeline and lessons learned.',
+ 'Close incident with resolution notes':'Record resolution notes and close the incident.'
+};
+function pbFor(cat){
+  const ph=cat==='Phishing';
+  return [
+   ['Analysis', ph?[['Acknowledge receipt of the incident to the submitting user','action','Review Email'],['Check if there are any malicious observables','question','View Observables']]:[['Triage the alert and confirm scope','action','Review Details'],['Check if there are any malicious observables','question','View Observables']]],
+   ['Contain', ph?[['Block malicious URLs at the web proxy','task'],['Quarantine the email from all mailboxes','task']]:[['Isolate affected hosts from the network','task'],['Disable compromised accounts','task']]],
+   ['Eradicate', ph?[['Remove payload from affected endpoints','task'],['Reset credentials of affected users','task']]:[['Remove threat artifacts and persistence','task']]],
+   ['Recover', ph?[['Restore endpoints from clean image','task'],['Confirm normal mail flow','task']]:[['Restore services and monitor for 24 hours','task']]],
+   ['Review',[['Complete post incident review','task']]],
+   ['Closed',[['Close incident with resolution notes','task']]]
+  ].map(([name,ts],si)=>({name,tasks:ts.map(([t,kind,btn],k)=>({id:'SIT00'+(10206+si*10+k),t,d:TD[t]||'',kind,btn:btn||'',auto:kind==='action',done:false,ans:'',asg:k%2?'Eric Stewart':'Gwen Broaden',upd:now()-2*H}))}));
+}
+const OBS126=[['https://www.interbanonet.com','URL','Malicious',45],['20.176.27.146','IP address (V4)','Unknown',8],['4.16.198.70','IP address (V4)','Unknown',45],['Security Alert','Email Subject','Malicious',6],['10.252.0.25','IP address (V4)','Malicious',45],['127.0.0.1','IP address (V4)','Unknown',8],['20.176.27.146','IP address (V4)','Unknown',45],['12 Apr 2019','Unknown','Unknown',12],['noble.voshell@snowsecops.omnicrosoft.com','Email address','Unknown',3],['invoice_2019.docm','File name','Malicious',4],['b5a2c96250612366ea272ffac6d9744aaf4b45aacd96aa7cfcb931ee3b558259','SHA256 hash','Unknown',2],['185.220.101.4','IP address (V4)','Unknown',11]];
+const POOL=[['185.220.101.4','IP address (V4)'],['login-micr0soft.com','Domain'],['svc_backup','Username'],['10.20.4.18','IP address (V4)'],['payload.ps1','File name'],['45.133.1.20','IP address (V4)'],['update-check.net','Domain'],['powershell.exe -enc','Command line']];
+function mk(n,pri,cat,title,state,hrs,risk,who,sum){
+  const id='SIR0200'+n, c=now()-hrs*H;
+  const inc={id,pri,cat,title,sum:sum||title,state,risk,who,created:c,updated:c+Math.min(hrs,3)*H*.3,req:'Noble Voshell',aff:'Noble Voshell',ci:n%2?'FIN-LT-0'+n%40:'SAP LoadBal01',loc:'Via Nomentana 56, Rome',sub:'-- None --',tags:[],esc:false,email:cat==='Phishing',emailAns:'',
+    affUsers:['Noble Voshell','Mara Chen','Tobias Wren'].slice(0,n===126?3:1+n%3),child:n===126?1:0,
+    obs:(n===126?OBS126:POOL.slice(n%4,n%4+3+n%4).map(([v,t],k)=>[v,t,k===0&&pri<3?'Malicious':'Unknown',2+(n*k)%40])).map(([v,type,find,count])=>({v,type,find,count,blocked:false,created:c})),
+    act:[],pb:pbFor(cat)};
+  const si=STAGES.indexOf(state);
+  inc.pb.forEach((s,k)=>{if(k<si||state==='Closed')s.tasks.forEach(t=>{t.done=true;t.ans=t.kind==='question'?'Yes':''})});
+  inc.act=[
+   {who:'Odessa Segal',t:c+H,txt:'EDL Entry value "https://www.interbanonet.com" has been reformatted to "www.interbanonet.com" for compatibility reasons.',pb:'Playbook SIT0010304'},
+   {who:'Gwen Broaden',t:c+1.5*H,txt:'Primary contact is Akhila Managoli',pb:'Playbook SIT0010304'},
+   {who:'Gwen Broaden',t:c+1.7*H,txt:'Also contacted TIGIR team for review.',pb:'Playbook SIT0010304'},
+   {who:'Gwen Broaden',t:c+2*H,txt:'User did not interact with email.',pb:'Playbook SIT0010304'}
+  ].reverse();
+  if(n===126)inc.sumC='User Reported Phishing - Subj: Fw: Revised Vacation and sick time policy';
+  return inc;
+}
+function seed(){
+  const R=[
+   [126,1,'Phishing','Attachment Malware opening backdoors','Draft',6,95,ME,'User reported phishing - Subj: Fw: Revised vacation and sick time policy'],
+   [127,1,'Unauthorized Access','Brute force password attack','Review',6,95,ME],
+   [128,2,'Phishing','Attachment Malware opening backdoors','Analysis',6,82,ME],
+   [129,2,'Unauthorized Access','Brute force password attack','Draft',30,78,ME],
+   [130,3,'Malware','Ransomware beacon detected on endpoint','Contain',50,64,ME],
+   [131,4,'Policy Violation','USB mass storage on finance laptop','Draft',72,40,ME],
+   [132,5,'Phishing','Credential harvesting link reported','Draft',8,22,ME],
+   [133,2,'Failed Login','Impossible-travel sign-in for VPN user','Analysis',26,80,ME],
+   [134,2,'Unauthorized Access','Privilege escalation on DB server','Eradicate',40,77,ME],
+   [135,2,'Phishing','Spoofed CEO wire-transfer request','Recover',90,74,ME],
+   [136,3,'Malware','Cryptominer process on build agent','Review',100,58,ME],
+   [137,4,'Failed Login','Repeated MFA push denials','Closed',120,35,ME],
+   [138,3,'Phishing','QR-code phishing in parcel notice','Closed',150,50,ME],
+   [139,4,'Policy Violation','Unsanctioned file-sharing app','Closed',200,30,ME],
+   [140,3,'Malware','Macro dropper in shared drive','Closed',260,61,ME],
+   [141,5,'Others','Suspicious DNS tunnelling pattern','Cancelled',300,20,ME],
+   [142,1,'Malware','Lateral movement from compromised host','Draft',3,97,'unassigned'],
+   [143,1,'Phishing','Payroll update lure targeting HR','Draft',2,92,'unassigned'],
+   [144,1,'Unauthorized Access','Service account used from new country','Draft',4,90,'unassigned'],
+   [145,2,'Failed Login','Password spray against SSO','Draft',5,76,'unassigned'],
+   [146,2,'Phishing','Fake DocuSign envelope','Draft',7,71,'unassigned'],
+   [147,3,'Policy Violation','Admin share opened to Everyone','Draft',9,55,'unassigned']
+  ];
+  return {inc:R.map(r=>mk(...r)),tabs:[],chat:{},next:148,itab:{},notif:6};
+}
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.inc)D=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const get=id=>D.inc.find(i=>i.id===id);
+const isOpen=i=>i.state!=='Closed'&&i.state!=='Cancelled';
+const mine=()=>D.inc.filter(i=>i.who===ME);
+const FILTERS={
+ critical:['Critical',i=>i.who===ME&&i.pri===1&&isOpen(i)],
+ overdue:['Overdue > 24 Hours',i=>i.who===ME&&isOpen(i)&&now()-i.created>24*H],
+ open:['Open',i=>i.who===ME&&isOpen(i)],
+ all:['All',i=>i.who===ME],
+ closed:['Closed',i=>i.who===ME&&!isOpen(i)],
+ unassigned:['Unassigned',i=>i.who==='unassigned'&&isOpen(i)],
+ phishing:['Phishing',i=>i.cat==='Phishing'&&isOpen(i)]
+};
+function log(inc,txt,who='System'){inc.act.unshift({who,t:now(),txt,sys:who==='System'});inc.updated=now()}
+function advance(inc){
+  if(inc.state==='Cancelled')return;
+  const any=inc.pb.some(s=>s.tasks.some(t=>t.done));
+  const k=inc.pb.findIndex(s=>s.tasks.some(t=>!t.done));
+  const ns=k<0?'Closed':(any||inc.state!=='Draft'?inc.pb[k].name:'Draft');
+  if(ns!==inc.state&&(STATES.indexOf(ns)>STATES.indexOf(inc.state)||k<0)){log(inc,`State moved from ${inc.state} to ${ns}`);inc.state=ns;toast(`${inc.id} moved to ${ns}`)}
+}
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){$('#ttxt').textContent=m;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
+const PD={1:'#c83d37',2:'#ea8e03',3:'transparent',4:'transparent',5:'transparent'};
+const priPill=(p,bg)=>`<span class="pill ${bg&&p===1?'bg':''}">${p<=2?`<span class="dot" style="background:${PD[p]}"></span>`:''}${bg?PRI[p].replace(' - ','-'):PRI[p]}</span>`;
+const riskPill=r=>`<span class="risk ${r<60?'lo':''}"><span class="dot" style="background:${r>=80?'#c83d37':r>=60?'#ea8e03':'#999'}"></span>${r}</span>`;
+function actHTML(a,classic,k){return `<div class="act ${!classic&&k%2?'plain':''}"><span class="av ${a.sys?'sys':/\(you\)/.test(a.who)?'me':''}"></span><div class="h"><span style="color:var(--strong)">${esc(a.who)}</span><span>${classic?iso(a.t,1):longT(a.t)}</span></div><div class="b">${esc(a.txt)}</div>${a.pb?`<div class="pb">${esc(a.pb)}</div>`:''}</div>`}
+function modal(html){$('#dlg').innerHTML=html;$('#modal').classList.add('on');setTimeout(()=>$('#dlg').querySelector('input,select,textarea,button')?.focus(),30)}
+const closeModal=()=>$('#modal').classList.remove('on');
+function pager(total,page,per,key){const n=Math.max(1,Math.ceil(total/per));let b='';for(let p=1;p<=n;p++)b+=`<button class="${p===page?'on':''}" data-act="page" data-k="${key}" data-p="${p}">${p}</button>`;
+  const a=(p,d,l,svg)=>`<button data-act="page" data-k="${key}" data-p="${p}" ${d?'disabled':''} aria-label="${l}">${svg}</button>`;
+  return `<div class="pg">${a(1,page<=1,'First',S('<path d="M5 4v10M13 4 8 9l5 5"/>',14))}${a(page-1,page<=1,'Previous',S('<path d="M15 9H4M8.5 4.5 4 9l4.5 4.5"/>',14))}${b}${a(page+1,page>=n,'Next',S('<path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5"/>',14))}${a(n,page>=n,'Last',S('<path d="M13 4v10M5 4l5 5-5 5"/>',14))}</div>`}
+const sel=(name,opts,val)=>`<select class="inp" name="${name}">${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const disp=`<span class="disp">Display <b>100</b> ${I.down} records</span>`;
+
+/* ---------- routing ---------- */
+const UI={list:{q:'',sort:'pri',dir:1,sel:new Set(),preview:null},pages:{},obsSel:new Set(),obsFilter:'all',stageOpen:{},menu:false,drawerBig:false,qtab:'playbook',more:false};
+function route(){const h=location.hash.slice(1)||'home';const [a,...r]=h.split('-');return {a,arg:r.join('-')}}
+function go(to){if(location.hash.slice(1)===to)render();else location.hash=to}
+function openInc(id,tab){if(!D.tabs.includes(id))D.tabs.push(id);if(tab)D.itab[id]=tab;save();go('inc-'+id)}
+
+function render(){
+  const {a,arg}=route();
+  $('#rhome').classList.toggle('on',a!=='list');$('#rlist').classList.toggle('on',a==='list');
+  const cur=a==='inc'?arg:'';
+  D.tabs=D.tabs.filter(get);
+  $('#tabs').innerHTML=`<div class="tab ${a!=='inc'?'on':''}" data-act="go" data-to="home" role="tab">${I.home}Home</div>`+D.tabs.map(id=>`<div class="tab inc ${id===cur?'on':''}" data-act="go" data-to="inc-${id}" role="tab">${id}<button class="x" data-act="closetab" data-id="${id}" aria-label="Close ${id}">${I.xc}</button></div>`).join('')+`<div class="tab plus" data-act="newinc" title="New incident">${S('<path d="M9 3v12M3 9h12"/>',16)}</div><div class="tab more" data-act="say" data-m="No other open workspaces">${I.more}</div>`;
+  $('#nbadge').textContent=D.notif;$('#nbadge').style.display=D.notif?'':'none';
+  const m=$('#main');
+  if(a==='inc'&&get(arg)){if(!D.tabs.includes(arg)){D.tabs.push(arg);save();return render()}const i=get(arg);m.innerHTML=(D.itab[arg]||'overview')==='overview'?viewOverview(i):viewClassic(i)}
+  else if(a==='list'&&FILTERS[arg])m.innerHTML=viewList(arg);
+  else m.innerHTML=viewHome();
+  renderDrawer();
+  const ms=m.querySelector('.ai .msgs');if(ms)ms.scrollTop=ms.scrollHeight;
+}
+
+/* ---------- 01 dashboard ---------- */
+function viewHome(){
+  const c=k=>D.inc.filter(FILTERS[k][1]).length;
+  const alerts=D.inc.filter(i=>i.who===ME&&i.pri===2&&isOpen(i)).length;
+  const work=D.inc.filter(i=>i.who===ME&&['Analysis','Contain','Eradicate','Recover','Review'].includes(i.state)||i.who===ME&&i.pri===1&&isOpen(i)).sort((x,y)=>x.pri-y.pri||y.risk-x.risk);
+  const pg=UI.pages.work||1,per=3,rows=work.slice((pg-1)*per,pg*per);
+  const by={};STATES.concat('Cancelled').forEach(s=>by[s]=0);mine().forEach(i=>by[i.state]++);
+  const tot=mine().length;let acc=0;const R=50,C=2*Math.PI*R;
+  const arcs=Object.entries(by).filter(([,v])=>v).map(([s,v])=>{const len=v/tot*C;const el=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${SC[s]}" stroke-width="16" stroke-dasharray="${Math.max(len-1.5,.5)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"><title>${s}: ${v}</title></circle>`;acc+=len;return el}).join('');
+  const BD=[['Last Month',[150,62,58,70,93,104]],['This Month',[145,60,82,40,82,113]],['Last Week',[78,40,30,18,28,27]],['This Week',[30,8,10,8,8,8]],['Yesterday',[12,8,6,2,2,2]],['Today',[3,0,0,1,1,0]]];
+  const BC=['#007bc4','#c9b90b','#5556d7','#ea8e03','#1c8576','#c83d37'],BN=['Phishing','Analysis','Unauthorized access','Failed login','Policy violations','Others'];
+  const k=(lbl,n,sub,to,red)=>`<button class="k ${red&&n?'r':''}" data-act="go" data-to="${to}"><span>${lbl}</span><b>${n}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+  const d=new Date(),hr=d.getHours();
+  return `<div class="view next" style="padding:16px 12px 16px 12px">
+  <h1 style="font-size:20px;margin-bottom:6px">Welcome ${ME}! &nbsp;•&nbsp; ${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</h1>
+  <p class="muted" style="margin:0 0 16px;font-size:13px">SOC Team Alpha · ${hr>=8&&hr<18?'Day Shift · 08:00–18:00':'Night Shift · 18:00–08:00'} · AI agent is active and monitoring your queue</p>
+  <div class="dash"><div style="display:grid;gap:12px">
+   <div class="sec kpis">
+    <div class="card"><h2 class="red" style="margin:10px 0 8px">Needs your urgent attention!</h2><div class="kgrid">${k('Assigned to me',c('critical'),'Critical','list-critical',1)}${k('Alerts',alerts,'Major','list-open',1)}${k('Unassigned',c('unassigned'),'Critical','list-unassigned',1)}${k('From IT Team',1,'Response Recieved','list-open',1)}</div></div>
+    <div class="card"><h2 style="margin:10px 0 8px">Overdues</h2><div style="display:grid;gap:8px">${k('Assigned to me',c('overdue'),'Pending from yesterday','list-overdue')}${k('From IT Team',72,'Pending from yesterday','list-overdue')}</div></div>
+    <div style="display:grid;gap:12px"><div class="card"><h2>Task assigned to IT team</h2><div class="kgrid" style="grid-template-columns:repeat(3,1fr)">${k('In progress',1,'','list-open')}${k('Yet to start',1,'','list-open')}${k('All',3,'','list-open')}</div></div>
+    <div class="card"><h2>More Incidents assigned to me</h2><div class="kgrid">${k('Open',c('open'),'','list-open')}${k('All',c('all'),'','list-all')}</div></div></div>
+   </div>
+   <div class="sec"><h2 style="display:flex;gap:8px;align-items:center;margin:4px 0 8px">Currently working on <span class="count">${work.length}</span></h2>
+    <div class="card" style="padding:0;border:1px solid var(--line2)"><div class="scroll"><table><thead><tr><th>Number</th><th>Priority</th><th>Category</th><th>Short description</th><th>Status</th><th>Created</th></tr></thead><tbody>
+    ${rows.map(i=>`<tr class="row" data-act="open" data-id="${i.id}"><td><a>${i.id}</a></td><td>${priPill(i.pri,1)}</td><td>${esc(i.cat)}</td><td>${esc(i.title)}</td><td>${i.state}</td><td style="white-space:nowrap">${ago(i.created)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nothing in progress. Pick something from your open queue.</td></tr>'}
+    </tbody></table></div><div class="foot" style="border-top:1px solid var(--line2)"><span>Showing ${work.length?(pg-1)*per+1:0}-${Math.min(pg*per,work.length)} of ${work.length}</span>${pager(work.length,pg,per,'work')}<span style="width:120px"></span></div></div></div>
+   <div class="charts">
+    <div class="sec"><h2 style="margin:4px 0 10px">Incidents by states</h2><div class="card" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;padding:28px 16px">
+     <svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="${tot} incidents by state">${arcs}<text x="60" y="58" text-anchor="middle" font-size="22" fill="#181b1c" font-family="Lato">${tot}</text><text x="60" y="74" text-anchor="middle" font-size="11" fill="#666" font-family="Lato">All Incidents</text></svg>
+     <div class="legend" style="flex:1;min-width:140px">${Object.entries(by).map(([s,v])=>`<span class="dot" style="background:${SC[s]}"></span><span>${s}:</span><span style="text-align:right">${v}</span>`).join('')}</div></div></div>
+    <div class="sec"><h2 style="margin:4px 0 10px">Incidents closed by me</h2><div class="card bars" style="padding:16px 12px 16px"><div class="rows">${BD.map(([l,v])=>{const s=v.reduce((a,b)=>a+b,0);return `<div class="r"><span>${l}</span><div class="t"><div style="width:${s/600*82}%">${v.map((x,j)=>`<i style="width:${x/s*100}%;background:${BC[j]}" title="${BN[j]}: ${x}"></i>`).join('')}</div><b>${s}</b></div></div>`}).join('')}</div>
+     <div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin:10px 0 0 10px;font-size:12px;color:var(--t2)">${BN.map((n,j)=>`<span><span class="dot" style="background:${BC[j]}"></span> ${n}</span>`).join('')}</div></div></div>
+   </div></div>
+   <section class="ai home" style="height:calc(100vh - 160px);min-height:560px;position:sticky;top:0">${aiInner('home')}</section>
+  </div></div>`;
+}
+
+/* ---------- 02/03 list + preview ---------- */
+function viewList(f){
+  const L=UI.list;const [name,fn]=FILTERS[f];
+  let rows=D.inc.filter(fn);
+  if(L.q){const q=L.q.toLowerCase();rows=rows.filter(i=>(i.id+i.title+i.cat+i.state+i.sum).toLowerCase().includes(q))}
+  const key=L.sort;rows.sort((a,b)=>{let x=a[key],y=b[key];if(key==='risk'||key==='updated')[x,y]=[y,x];return (x>y?1:x<y?-1:0)*L.dir});
+  const per=12,pg=Math.min(UI.pages.list||1,Math.max(1,Math.ceil(rows.length/per)));const vis=rows.slice((pg-1)*per,pg*per);
+  const th=(k,l)=>`<th class="s" data-act="sort" data-k="${k}">${l}${L.sort===k?(L.dir>0?' ↑':' ↓'):''}</th>`;
+  const all=vis.length&&vis.every(i=>L.sel.has(i.id));
+  const p=L.preview&&get(L.preview);
+  const nb=([k,[n]])=>`<button class="${k===f?'on':''}" data-act="go" data-to="list-${k}">${n}</button>`;
+  return `<div class="lwrap classic"><div class="lback"><a data-act="go" data-to="home">${I.back} Back</a></div>
+  <aside class="fnav"><h2>My Incidents</h2>${Object.entries(FILTERS).slice(0,5).map(nb).join('')}<div class="grp">Team queues</div>${Object.entries(FILTERS).slice(5).map(nb).join('')}</aside>
+  <section class="lmain">
+   <div class="lhead"><h1>${I.lines} My Incidents: ${name} <span class="count">${rows.length}</span></h1><span style="flex:1"></span>
+    <label class="srch">${I.srch}<input id="lq" placeholder="Search" value="${esc(L.q)}" aria-label="Search incidents"></label>
+    ${L.sel.size?`<button class="btn w" data-act="bulk" data-op="me">Assign to me (${L.sel.size})</button><button class="btn w" data-act="bulk" data-op="close">Close (${L.sel.size})</button>`:''}
+    <button class="btn p" data-act="newinc" style="min-height:24px">${I.plus} New Incident</button><button class="btn g ico" data-act="say" data-m="List columns: Number, Priority, Title, Category, Risk score, Status, Updated" aria-label="List settings">${I.gear}</button><button class="btn w ico" data-act="say" data-m="Use the filters on the left or the search box" aria-label="Filter">${I.filt}</button></div>
+   <div class="lsub">Last updated just now <a data-act="refresh" aria-label="Refresh">${I.ref}</a></div>
+   <div class="ltable"><table><thead><tr><th style="width:44px;padding-left:14px"><input type="checkbox" data-act="selall" ${all?'checked':''} aria-label="Select all"></th>${th('id','Number')}${th('pri','Priority')}${th('title','Title')}${th('cat','Category')}${th('risk','Risk score')}${th('state','Status')}${th('updated','Updated')}</tr></thead><tbody>
+   ${vis.map(i=>`<tr class="row ${p&&p.id===i.id?'selrow':''}" data-act="preview" data-id="${i.id}"><td style="padding-left:14px"><input type="checkbox" data-act="sel" data-id="${i.id}" ${L.sel.has(i.id)?'checked':''} aria-label="Select ${i.id}"></td><td style="white-space:nowrap"><button class="pv ${p&&p.id===i.id?'on':''}" data-act="pvicon" data-id="${i.id}" aria-label="Preview ${i.id}" title="Preview record">${I.info}</button><a data-act="open" data-id="${i.id}">${i.id}</a></td><td>${priPill(i.pri)}</td><td>${esc(i.title)}</td><td>${esc(i.cat)}</td><td>${riskPill(i.risk)}</td><td>${i.state}${i.who==='unassigned'?' <span class="faint small">· unassigned</span>':''}</td><td style="white-space:nowrap">${iso(i.updated)}</td></tr>`).join('')||`<tr><td colspan="8" class="muted" style="padding:30px">No incidents match. ${L.q?'<a data-act="clearq">Clear search</a>':''}</td></tr>`}
+   </tbody></table></div>
+   <div class="foot"><span>Showing ${rows.length?(pg-1)*per+1:0}-${Math.min(pg*per,rows.length)} of ${rows.length}</span>${pager(rows.length,pg,per,'list')}${disp}</div>
+   ${p?previewHTML(p):''}
+  </section></div>`;
+}
+function previewHTML(i){
+  const pg=UI.pages.pobs||1,obs=i.obs.slice((pg-1)*11,pg*11);
+  const people=['Noble Voshell','Mara Chen','Tobias Wren'];
+  return `<div class="preview"><div class="pcols">
+   <div><h2>Details</h2><form id="pform">
+    <label class="lbl" style="margin-top:0">Description</label><textarea class="inp" name="sum" rows="2">${esc(i.sum)}</textarea>
+    <label class="lbl">Requested by</label>${sel('req',people,i.req)}
+    <label class="lbl">Configuration Item</label>${sel('ci',[...new Set([i.ci,'SAP LoadBal01','FIN-LT-026','DB-PROD-02'])],i.ci)}
+    <label class="lbl">Affected User</label>${sel('aff',people,i.aff)}
+    <label class="lbl">Location</label>${sel('loc',['Via Nomentana 56, Rome','221B Baker St, London','Bengaluru Tech Park'],i.loc)}
+    <label class="lbl">Category</label>${sel('cat',CATS,i.cat)}
+    <label class="lbl">Subcategory</label>${sel('sub',['-- None --','Spear phishing','Malware attachment','Credential theft'],i.sub)}
+    <label class="lbl">Priority</label>${sel('pri',Object.values(PRI),PRI[i.pri])}
+    <label class="lbl">Assigned to</label>${sel('who',[ME,'unassigned',...ANALYSTS.map(a=>a[0])],i.who)}</form></div>
+   <div class="obsl"><h2>Observables (${i.obs.length})</h2><div class="hd"><span>OBSERVABLE</span><span>OBSERVABLE TYPE</span></div>
+    <div>${obs.map(o=>`<div class="r"><span style="overflow-wrap:anywhere">${esc(o.v)}</span><span class="${o.find==='Malicious'?'mal':''}">${o.find}</span></div>`).join('')}</div>
+    ${i.obs.length>11?`<div style="display:flex;justify-content:center;margin-top:8px">${pager(i.obs.length,pg,11,'pobs')}</div>`:''}</div>
+   <div><h2>Activity</h2><p style="margin:0 0 12px">Respond to this record via<br><a>Additional Comments (Customer Visible)</a> ${I.down}</p>
+    <textarea class="box" id="cm-p" placeholder="Type comment or attach solution" aria-label="Comment" data-post="pp"></textarea>
+    <div style="display:flex;justify-content:flex-end;margin:10px 0 16px"><button class="btn post" id="pp" data-act="post" data-id="${i.id}" data-k="p" style="min-width:64px">Post</button></div>
+    ${i.act.slice(0,8).map((a,k)=>actHTML(a,1,k)).join('')}</div>
+  </div><div class="pfoot"><button class="btn w" data-act="pcancel">Cancel</button><button class="btn g" data-act="pupdate" data-id="${i.id}">Update</button><button class="btn p" data-act="open" data-id="${i.id}">Open Incident</button></div></div>`;
+}
+
+/* ---------- 04/05/06 incident overview (Next) ---------- */
+const NI={
+ ov:'<rect x="2.5" y="2.5" width="13" height="13" rx="2"/><rect x="5.2" y="5.2" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="9.8" y="5.2" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="5.2" y="9.8" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="9.8" y="9.8" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/>',
+ doc:'<rect x="2.5" y="2.5" width="13" height="13" rx="2"/><path d="M6 6.5h6M6 9h6M6 11.5h6"/>',
+ list:'<rect x="2.5" y="2.5" width="13" height="13" rx="2"/><path d="M8.2 6.5h4.3M8.2 9h4.3M8.2 11.5h4.3"/><circle cx="5.9" cy="6.5" r=".7" fill="currentColor" stroke="none"/><circle cx="5.9" cy="9" r=".7" fill="currentColor" stroke="none"/><circle cx="5.9" cy="11.5" r=".7" fill="currentColor" stroke="none"/>',
+ pb:'<rect x="2.5" y="2.5" width="13" height="13" rx="2"/><circle cx="6.2" cy="6.2" r="1.2"/><path d="M11 9.2V5.2M9.6 6.5 11 5.1l1.4 1.4M5.8 13c0-2.6 5.2-1.4 5.2-3.8M10.2 11.6l2 2M12.2 11.6l-2 2"/>',
+ obs:'<circle cx="9" cy="9.6" r="5.4"/><circle cx="9" cy="4.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="3.9" cy="11.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.1" cy="11.4" r="1.4" fill="currentColor" stroke="none"/>',
+ usr:'<circle cx="9" cy="6.6" r="2.4"/><path d="M5.2 4.3a4 4 0 0 0 0 4.6M12.8 4.3a4 4 0 0 1 0 4.6M4.6 15.5c0-2.3 2-3.6 4.4-3.6s4.4 1.3 4.4 3.6z"/>',
+ ci:'<circle cx="14.60" cy="9.00" r="1.05" fill="currentColor" stroke="none"/><circle cx="13.85" cy="11.80" r="0.7" fill="currentColor" stroke="none"/><circle cx="11.80" cy="13.85" r="0.7" fill="currentColor" stroke="none"/><circle cx="9.00" cy="14.60" r="1.05" fill="currentColor" stroke="none"/><circle cx="6.20" cy="13.85" r="0.7" fill="currentColor" stroke="none"/><circle cx="4.15" cy="11.80" r="0.7" fill="currentColor" stroke="none"/><circle cx="3.40" cy="9.00" r="1.05" fill="currentColor" stroke="none"/><circle cx="4.15" cy="6.20" r="0.7" fill="currentColor" stroke="none"/><circle cx="6.20" cy="4.15" r="0.7" fill="currentColor" stroke="none"/><circle cx="9.00" cy="3.40" r="1.05" fill="currentColor" stroke="none"/><circle cx="11.80" cy="4.15" r="0.7" fill="currentColor" stroke="none"/><circle cx="13.85" cy="6.20" r="0.7" fill="currentColor" stroke="none"/>'
+};
+const NS=k=>`<svg class="i" viewBox="0 0 18 18" aria-hidden="true">${NI[k]}</svg>`;
+const RAIL=[['overview','Overview',NS('ov')],['details','Details',NS('doc')],['playbook','Playbook',NS('pb')],['observables','Observables',NS('obs')],['users','Affected Users',NS('usr')],['child','Child Incidents',NS('list')],['similar','Similar Incidents',NS('list')],['relci','Related Config. Items',NS('ci')],['relrec','Related Records',NS('list')],['reports','Reports',NS('list')],['pir','Post Incident Review',NS('list')],['rtask','Response Task',NS('list')]];
+const railHTML=cur=>`<nav class="vnav" aria-label="Record sections">${RAIL.map(([k,l,ic])=>`<button class="${k===cur?'on':''}" data-act="rail" data-t="${k}" ${k===cur?'aria-current="page"':''}>${ic}${l}</button>`).join('')}</nav>`;
+function tlHTML(i){
+  const si=STATES.indexOf(i.state);
+  const steps=[[i.email?'Email Received':'Alert Received',i.created-9*H,'d','4 hrs.'],['Issue Reported',i.created-5*H,'bad','5 hrs.'],['Draft (Created)',i.created,''],...STAGES.map(s=>[s])];
+  return steps.map(([n,t,cls,gap],k)=>{const idx=k<2?-1:k-2;let c=cls||'';if(k>=2){if(idx<si||i.state==='Closed')c='d';else if(idx===si)c='cur'}return `<div class="st ${c}">${gap?`<em>${gap}</em>`:''}<div class="c"></div>${n}${t?`<small>${shortT(t)}</small>`:''}</div>`}).join('');
+}
+function viewOverview(i){
+  const si=STATES.indexOf(i.state);
+  const tl=tlHTML(i);
+  const mal=i.obs.filter(o=>o.find==='Malicious').length;
+  const similar=D.inc.filter(x=>x.cat===i.cat&&x.id!==i.id);
+  const dOpen=UI.drawer===i.id;
+  return `<div class="view next" style="padding:14px 12px 30px">
+   <div class="ihead"><h1>${esc(i.sum)} <a data-act="addtag" data-id="${i.id}" aria-label="Add tag">${I.tag}</a></h1>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:3px"><button class="btn aib" data-act="ask" data-id="${i.id}" ${dOpen?'disabled':''}>${I.spark} Ask AI Agent</button><button class="btn" data-act="addtask" data-id="${i.id}">Add Response Task</button>${moreMenu(i,'btn ico')}</div></div>
+   <h2 style="margin:16px 0 0">Incident info ${i.esc?'<span class="small red">· Escalated</span>':''}</h2>
+   <div class="info"><div>Category<b>${esc(i.cat)}</b></div><div>Priority<b>${priPill(i.pri,1)}</b></div><div>Risk Score<b><span class="pill"><span class="dot" style="background:${i.risk>=80?'#c83d37':'#ea8e03'}"></span>${i.risk}</span></b></div><div>Affected User<b>${esc(i.aff)}</b></div><div>Requested by<b>${esc(i.req)}</b></div><div>Tags<b>${i.tags.map((t,k)=>`<span class="tagc">${esc(t)}<button data-act="rmtag" data-id="${i.id}" data-k="${k}" aria-label="Remove tag">✕</button></span>`).join('')}<a data-act="addtag" data-id="${i.id}">+ Add tags</a></b></div></div>
+   <div class="sec" style="padding:8px">
+    <div class="card" style="padding:12px 12px 6px"><h2 style="margin-bottom:6px">Timeline</h2><div class="tl">${tl}</div></div>
+    <div class="igrid">${railHTML('overview')}
+     <div class="card" style="padding:16px 12px"><h2 style="font-size:14px;margin-bottom:16px">Overview</h2><h2>Highlight</h2>
+      <div class="hl">
+       <button class="k" data-act="itab" data-t="observables"><span>Obseravables</span><div style="display:flex;gap:30px;padding:0 6px"><div style="text-align:center"><b class="red">${mal}</b><small class="red">Malicious</small></div><div style="text-align:center"><b>${i.obs.length}</b><small>All</small></div></div></button>
+       <button class="k" data-act="itab" data-t="details"><span>Phishing headers</span><b>${i.email?8:0}</b></button>
+       <button class="k" data-act="itab" data-t="similar"><span>Similar Incidents</span><b>${similar.length}</b></button>
+       <button class="k" data-act="itab" data-t="users"><span>Affected Users</span><b>${i.affUsers.length}</b></button>
+       <button class="k" data-act="itab" data-t="child"><span>Child Incidents</span><b>${i.child}</b></button></div>
+      ${i.email?`<h2 style="margin:22px 0 10px">Original Phishing Email</h2><div class="sec" style="padding:8px"><div class="email">
+       <div>Source</div><span class="lbl">Message ID</span><div class="f">&lt;BN7PR08MB44365A068FBB75542F63293D1280@BN7PR08MB4436.namprd08.prod.outlook.com&gt;</div>
+       <div class="two"><div><span class="lbl">User Name</span><div class="f">${esc(i.aff)}</div></div><div><span class="lbl">Type</span><div class="f">Recieved</div></div><div><span class="lbl">State</span><div class="f">${i.state==='Closed'?'Resolved':'Processing'}</div></div></div>
+       <div style="margin-top:22px">Address</div>
+       <div class="two"><div><span class="lbl">From</span><div class="f">noble.voshell@snowsecops.omnicrosoft.com</div></div><div><span class="lbl">To</span><div class="f">sirdemo7@sirdemo7.example.com</div></div></div>
+       <span class="lbl">Subject</span><div class="f">Security alert</div>
+       <span class="lbl">Body</span><p class="muted" style="margin:4px 0 10px">[ External Email ]</p>
+       <p>Hi Team,</p><p>Dear user, Our anti-malware scanner has detected 5 trojan viruses on your device today. This may cause your device to shut down or loss of critical data. To protect your device and data, visit this link to perform a security scan. Thank you, The Corporate IT Security Team.</p>
+       <p>To perform security scan on in your system provide your acceptance. Foer more details refer attached reference manuals.</p>
+       ${i.emailAns?`<p class="small" style="background:var(--sub);padding:6px 10px;border-radius:2px">User response recorded: <b>${esc(i.emailAns)}</b></p>`:`<div style="display:flex;gap:12px"><button class="btn" data-act="emailans" data-id="${i.id}" data-v="Accepted">Accept</button><button class="btn dng" data-act="emailans" data-id="${i.id}" data-v="Declined">Decline</button></div>`}
+       <p>Thanks,<br>IT Security Team</p></div></div>`:`<h2 style="margin:22px 0 10px">Summary</h2><div class="sec"><div class="card">${esc(i.sum)}. Detected ${ago(i.created)} on ${esc(i.ci)}. ${mal} of ${i.obs.length} observables flagged malicious.</div></div>`}
+     </div>
+     <div class="card side" style="padding:16px 12px"><h2 style="margin-bottom:14px">Add comments</h2><p style="margin:0 0 10px">Respond to this record via <a>Additional comments</a> ${I.down}</p>
+      <div class="cbox"><textarea id="cm-i" placeholder="Type comments or attach solution" aria-label="Comment" data-post="ip"></textarea><button class="btn post sm" id="ip" data-act="post" data-id="${i.id}" data-k="i" style="min-width:60px">Post</button></div>
+      <div style="display:flex;justify-content:space-between;margin:14px 0 16px"><span style="display:flex;gap:4px;align-items:center">${I.clip} Attach</span><span class="muted">Comments visible to <a>All</a> ${I.down}</span></div>
+      <h2>Activity</h2><p style="margin:0 0 10px">Respond to this record via <a>Additional comments</a> ${I.down}</p>
+      ${(()=>{const per=10,pg=Math.min(UI.pages.act||1,Math.max(1,Math.ceil(i.act.length/per)));return i.act.slice((pg-1)*per,pg*per).map((a,k)=>actHTML(a,0,k)).join('')+`<div class="pgbar" style="margin-top:auto;padding-top:12px"><span>Showing ${(pg-1)*per+1}-${Math.min(pg*per,i.act.length)} of ${i.act.length}</span>${pager(i.act.length,pg,per,'act')}</div>`})()}</div>
+     ${toolsCol(i)}</div></div></div>`;
+}
+const toolsCol=i=>`<div class="tools"><button data-act="itab" data-t="relci" aria-label="Related items" title="Related items">${S('<rect x="3" y="3" width="5" height="5"/><rect x="10" y="3" width="5" height="5"/><rect x="3" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/>',14)}</button><button data-act="say" data-m="Knowledge: 3 articles match ${esc(i.cat)}" aria-label="Knowledge" title="Knowledge">${I.cap}</button><button data-act="say" data-m="No attachments yet" aria-label="Attachments" title="Attachments">${S('<path d="m14 8.5-5.3 5.3a3 3 0 0 1-4.2-4.2l5.9-5.9a2 2 0 0 1 2.8 2.8l-5.9 5.9a1 1 0 0 1-1.4-1.4L11 5.8"/>',14)}</button><button data-act="aiq2" data-id="${i.id}" data-q="Draft an incident report" aria-label="Report" title="Draft report">${S('<rect x="4" y="2.5" width="10" height="13" rx="1"/><path d="M6.8 6h4.4M6.8 9h4.4M6.8 12h2.4"/>',14)}</button></div>`;
+function moreMenu(i,cls){return `<span style="position:relative"><button class="${cls}" data-act="more" aria-label="More actions">${I.more}</button>${UI.menu?`<div class="mmenu"><button data-act="assignme" data-id="${i.id}">Assign to me</button><button data-act="escalate" data-id="${i.id}">Escalate to Tier 2</button><button data-act="cancelinc" data-id="${i.id}">Cancel incident</button></div>`:''}</span>`}
+
+/* ---------- 07/08 classic form ---------- */
+function viewClassic(i){
+  const tab=D.itab[i.id];
+  const similar=D.inc.filter(x=>x.cat===i.cat&&x.id!==i.id);
+  const tabs=[['overview','Overview'],['details','Details'],['playbook','Playbook'],['observables','Observables'],['users',`Affected Users(${i.affUsers.length})`],['child',`Child Security Incidents(${i.child})`],['similar',`Similar Security Incidents(${similar.length})`],['relci','Related Configuration Items(3)'],['relusers',`Related Users(${i.affUsers.length+2})`]];
+  const L={
+   playbook:()=>playbookHTML(i,false),
+   observables:()=>obsHTML(i),
+   details:()=>`<h3 style="margin-bottom:6px">Details</h3><form id="dform"><div class="two">
+     <div><label class="lbl">Short description</label><input class="inp" name="title" value="${esc(i.title)}"></div>
+     <div><label class="lbl">Priority</label>${sel('pri',Object.values(PRI),PRI[i.pri])}</div>
+     <div><label class="lbl">Category</label>${sel('cat',CATS,i.cat)}</div>
+     <div><label class="lbl">Subcategory</label>${sel('sub',['-- None --','Spear phishing','Malware attachment','Credential theft'],i.sub)}</div>
+     <div><label class="lbl">Requested by</label>${sel('req',['Noble Voshell','Mara Chen','Tobias Wren'],i.req)}</div>
+     <div><label class="lbl">Configuration Item</label><input class="inp" name="ci" value="${esc(i.ci)}"></div>
+     <div><label class="lbl">Assigned to</label>${sel('who',[ME,'unassigned',...ANALYSTS.map(a=>a[0])],i.who)}</div>
+     <div><label class="lbl">Location</label><input class="inp" name="loc" value="${esc(i.loc)}"></div>
+     <div><label class="lbl">Risk score</label><input class="inp" name="risk" type="number" min="0" max="100" value="${i.risk}"></div>
+     <div><label class="lbl">State</label>${sel('state',[...STATES,'Cancelled'],i.state)}</div></div>
+     <label class="lbl">Description</label><textarea class="inp" name="sum" rows="2">${esc(i.sum)}</textarea>
+     <p class="faint small" style="margin-top:14px">Edit the fields, then select Update above.</p></form>`,
+   users:()=>`<h3 style="margin-bottom:12px">Affected Users <span class="count">${i.affUsers.length}</span></h3><table><thead><tr><th>Name</th><th>Email</th><th>Interacted</th><th></th></tr></thead><tbody>${i.affUsers.map((u,k)=>`<tr><td>${esc(u)}</td><td class="muted">${esc(u.toLowerCase().replace(' ','.'))}@example.com</td><td>${k===0&&i.emailAns==='Accepted'?'<span class="red">Yes</span>':'No'}</td><td style="text-align:right"><button class="btn sm w" data-act="resetpw" data-id="${i.id}" data-u="${esc(u)}">Force password reset</button></td></tr>`).join('')}</tbody></table>`,
+   relusers:()=>`<h3 style="margin-bottom:12px">Related Users</h3><table><thead><tr><th>Name</th><th>Relation</th></tr></thead><tbody>${[[i.req,'Requested by'],...i.affUsers.map(u=>[u,'Affected user']),['Akhila Managoli','Primary contact'],[i.who==='unassigned'?'—':i.who,'Assigned to']].map(([u,r])=>`<tr><td>${esc(u)}</td><td>${r}</td></tr>`).join('')}</tbody></table>`,
+   child:()=>`<h3 style="margin-bottom:12px">Child Security Incidents <span class="count">${i.child}</span></h3>${i.child?`<table><thead><tr><th>Number</th><th>Title</th><th>State</th></tr></thead><tbody><tr><td><a>SIR0200126-1</a></td><td>Same lure delivered to finance mailbox</td><td>Draft</td></tr></tbody></table>`:'<p class="muted">No child incidents.</p>'}`,
+   similar:()=>`<h3 style="margin-bottom:12px">Similar Security Incidents <span class="count">${similar.length}</span></h3><div class="scroll"><table><thead><tr><th>Number</th><th>Priority</th><th>Title</th><th>State</th><th>Assigned</th></tr></thead><tbody>${similar.map(x=>`<tr class="row" data-act="open" data-id="${x.id}"><td><a>${x.id}</a></td><td>${priPill(x.pri)}</td><td>${esc(x.title)}</td><td>${x.state}</td><td>${esc(x.who)}</td></tr>`).join('')||'<tr><td colspan=5 class="muted">None</td></tr>'}</tbody></table></div>`,
+   relci:()=>`<h3 style="margin-bottom:12px">Related Configuration Items</h3><table><thead><tr><th>Name</th><th>Class</th><th>Owner</th></tr></thead><tbody>${[[i.ci,'Server'],['MAIL-GW-01','Mail gateway'],['PROXY-EDGE-02','Web proxy']].map(([n,c])=>`<tr><td><a>${esc(n)}</a></td><td>${c}</td><td>IT Infrastructure</td></tr>`).join('')}</tbody></table>`
+  };
+  const content=(L[tab]||L.playbook)();
+  const right=tab==='observables'?quickNav(i):activityPanel(i);
+  const railKey=tab==='relusers'?'relrec':tab;
+  return `<div class="cf classic"><div class="top">
+   <div class="th"><h1>${esc(i.sumC||i.sum)} <a data-act="addtag" data-id="${i.id}" aria-label="Add tag">${I.tag}</a></h1>
+    <div style="display:flex;gap:8px;margin-top:4px;flex:none"><button class="btn g" style="min-width:102px" data-act="cfupdate" data-id="${i.id}">Update</button><button class="btn g" data-act="addtask" data-id="${i.id}">Add Response Task</button>${moreMenu(i,'btn g ico')}</div></div>
+   <div class="flds"><div>Requested by<b>${esc(i.req)}</b></div><div>Configuration Item<b>${i.ci?'-':'-'}</b></div><div>Affected User<b>${esc(i.aff)}</b></div><div>Category<b>${esc(i.cat)}</b></div><button class="chev" data-act="morefld" aria-label="${UI.more?'Fewer':'More'} fields" aria-expanded="${UI.more}">${UI.more?I.up:I.down}</button>
+    ${UI.more?`<div>Priority<b>${PRI[i.pri]}</b></div><div>Risk score<b>${i.risk}</b></div><div>State<b>${i.state}</b></div><div>Assigned to<b>${esc(i.who)}</b></div>${i.tags.length?`<div style="width:auto">Tags<b>${i.tags.map((t,k)=>`<span class="tagc">${esc(t)}<button data-act="rmtag" data-id="${i.id}" data-k="${k}" aria-label="Remove tag">✕</button></span>`).join('')}</b></div>`:''}`:''}</div>
+</div>
+   <div class="sec cwrap"><div class="card tlc"><h2 class="classic" style="margin-bottom:6px">Timeline</h2><div class="tl next">${tlHTML(i)}</div></div>
+    <div class="cgrid">${railHTML(railKey)}<div class="card cpanel"><div class="cbody ${tab==='observables'?'obs wide':''}"><div class="l">${content}</div><div class="r">${right}</div></div></div>${toolsCol(i)}</div></div></div>`;
+}
+function activityPanel(i){
+  const per=10,pg=Math.min(UI.pages.act||1,Math.max(1,Math.ceil(i.act.length/per)));
+  return `<h3 style="margin-bottom:14px">Activity</h3><p style="margin:0 0 10px">Respond to this record via <a>Additional Comments (Customer Visible)</a> ${I.down}</p>
+   <textarea class="box" id="cm-c" placeholder="Type comment or attach solution" aria-label="Comment" data-post="cp" style="min-height:52px"></textarea>
+   <div style="display:flex;justify-content:flex-end;margin:12px 0 0"><button class="btn post" id="cp" data-act="post" data-id="${i.id}" data-k="c" style="min-width:64px">Post</button></div>
+   <div class="atb">${I.srch}${I.filt}<span class="count">${i.act.filter(a=>!a.sys).length>9?9:i.act.filter(a=>!a.sys).length}</span>${I.more}</div>
+   ${i.act.slice((pg-1)*per,pg*per).map((a,k)=>actHTML(a,1,k)).join('')}
+   <div class="pgbar" style="padding-top:10px"><span>Showing ${(pg-1)*per+1}-${Math.min(pg*per,i.act.length)} of ${i.act.length}</span>${pager(i.act.length,pg,per,'act')}</div>`;
+}
+function quickNav(i){
+  return `<h3>Quick Navigation</h3><div class="qtabs"><button class="${UI.qtab==='playbook'?'on':''}" data-act="qtab" data-t="playbook">Playbook</button><button class="${UI.qtab==='activity'?'on':''}" data-act="qtab" data-t="activity">Activity</button></div>
+  ${UI.qtab==='playbook'?`<div class="qbox">${playbookHTML(i,true)}<div style="margin:10px 4px 2px"><a data-act="addtask" data-id="${i.id}">${I.plus} Add New Task</a></div></div>`:`<textarea class="box" id="cm-q" placeholder="Type comment" aria-label="Comment" data-post="qp"></textarea><div style="display:flex;justify-content:flex-end;margin:8px 0 12px"><button class="btn post sm" id="qp" data-act="post" data-id="${i.id}" data-k="q">Post</button></div>${i.act.slice(0,8).map((a,k)=>actHTML(a,1,k)).join('')}`}`;
+}
+function playbookHTML(i,mini){
+  const cur=i.pb.findIndex(s=>s.tasks.some(t=>!t.done));
+  const stages=i.pb.map((s,si)=>{
+   const done=s.tasks.filter(t=>t.done).length,all=done===s.tasks.length,k=i.id+si,open=UI.stageOpen[k]??(si===Math.max(cur,0));
+   if(mini&&si!==Math.max(cur,0)&&!UI.stageOpen[k])return '';
+   return `<div class="stage ${all?'done':''} ${si===cur?'cur':''}"><button data-act="stage" data-k="${k}" data-o="${open?1:0}" aria-expanded="${open}"><span class="rg"></span>${s.name}<span class="cnt">${done} of ${s.tasks.length} Complete</span>${open?I.up:I.down}</button>
+   ${open?`<div class="tasks">${s.tasks.map((t,ti)=>`<div class="task ${t.done?'ok':''}"><div class="tt"><button class="tck ${t.done?'on':''}" data-act="tdone" data-id="${i.id}" data-s="${si}" data-t="${ti}" aria-label="${t.done?'Reopen':'Complete'} task" aria-pressed="${t.done}"></button><span>Task ${ti+1}: ${esc(t.t)}</span></div>
+     <div class="tc"><div class="ty">${t.auto?'Automated Task':'Task'} &nbsp;${t.id}</div><p>${esc(t.d||t.t)}</p>
+     <div class="row2">${mini?'':`<span>Assigned to <a>${esc(t.asg)}</a></span><span>· ${ago(t.upd)}</span>`}<span style="flex:1"></span>
+     ${t.btn?`<button class="btn sm p" data-act="tbtn" data-id="${i.id}" data-b="${t.btn}">${t.btn}</button>`:''}
+     ${t.kind==='question'?`<span class="ans" style="display:inline-flex;gap:4px"><button class="btn sm w ${t.ans==='Yes'?'on':''}" data-act="tans" data-id="${i.id}" data-s="${si}" data-t="${ti}" data-v="Yes">Yes</button><button class="btn sm w ${t.ans==='No'?'on':''}" data-act="tans" data-id="${i.id}" data-s="${si}" data-t="${ti}" data-v="No">No</button></span>`:''}
+     ${t.kind!=='question'&&!t.done?`<button class="btn sm w" data-act="tdone" data-id="${i.id}" data-s="${si}" data-t="${ti}">${t.auto?'Run':'Mark complete'}</button>`:''}</div></div></div>`).join('')}
+     ${mini?'':`<div style="margin-top:12px"><a data-act="addtask" data-id="${i.id}" data-s="${si}">${I.plus} Add New Task</a></div>`}</div>`:''}</div>`}).join('');
+  if(mini)return stages;
+  return `<h3>Playbook</h3><div class="faint small" style="margin:12px 0 4px;font-size:11px">Selected Playbook</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line2);padding-bottom:8px"><span class="tagc" style="font-size:14px;padding:3px 10px">${esc(i.cat)} Playbook <button data-act="say" data-m="Playbook is required for ${esc(i.cat)} incidents" aria-label="Remove playbook">✕</button></span><button class="btn ico" data-act="addtask" data-id="${i.id}" aria-label="Add task">${I.plus}</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px" class="muted"><span>Case Stages</span>${I.filt}</div>${stages}`;
+}
+function obsHTML(i){
+  const f=UI.obsFilter;const rows=i.obs.map((o,k)=>[o,k]).filter(([o])=>f==='all'||o.find===f);
+  const per=8,pg=Math.min(UI.pages.obs||1,Math.max(1,Math.ceil(rows.length/per))),vis=rows.slice((pg-1)*per,pg*per);
+  return `<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:0 20px 14px"><div><h3 style="display:flex;gap:8px;align-items:center">Observables <span class="count">${i.obs.length}</span></h3><div class="small" style="font-size:11px;display:flex;gap:6px;align-items:center;margin-top:2px">Last updated just now <a data-act="refresh" aria-label="Refresh">${I.ref}</a></div></div><span style="flex:1"></span>
+   <select class="box" style="width:auto;padding:3px 26px 3px 8px" data-act="obsf" aria-label="Filter by finding">${['all','Malicious','Unknown','Benign'].map(o=>`<option ${o===f?'selected':''} value="${o}">${o==='all'?'All findings':o}</option>`).join('')}</select>
+   <button class="btn g ico" data-act="say" data-m="Columns: Value, Type, Context, Incident count, Created, Findings" aria-label="Settings">${I.gear}</button>
+   <span style="position:relative"><button class="btn p" data-act="obsmenu" style="min-width:84px">Actions${UI.obsSel.size?` (${UI.obsSel.size})`:''} ${S('<path d="M5 7.5l4 4 4-4z" fill="currentColor" stroke="none"/>',10)}</button>${UI.obsMenu?`<div class="mmenu">${UI.obsSel.size?`
+    <button data-act="obsop" data-id="${i.id}" data-op="enrich">Enrich with threat intel</button><button data-act="obsop" data-id="${i.id}" data-op="Malicious">Mark as malicious</button><button data-act="obsop" data-id="${i.id}" data-op="Benign">Mark as benign</button><button data-act="obsop" data-id="${i.id}" data-op="block">Block at firewall / proxy</button>`:'<button disabled style="color:var(--t3);cursor:default">Select observables first</button>'}</div>`:''}</span></div>
+   <div class="scroll"><table><thead><tr><th style="width:48px;padding-left:20px"><input type="checkbox" data-act="obsall" ${vis.length&&vis.every(([,k])=>UI.obsSel.has(k))?'checked':''} aria-label="Select all"></th><th>Value</th><th>Observable type</th><th>Context</th><th>Incident count</th><th>Created</th><th>Findings</th></tr></thead><tbody>
+   ${vis.map(([o,k])=>`<tr><td style="padding-left:20px"><input type="checkbox" data-act="obssel" data-k="${k}" ${UI.obsSel.has(k)?'checked':''} aria-label="Select observable"></td><td style="max-width:220px;overflow-wrap:anywhere"><a>${esc(o.v)}</a>${o.blocked?' <span class="tagc" style="font-size:11px">Blocked</span>':''}</td><td><a>${esc(o.type)}</a></td><td>-</td><td>${o.count}</td><td style="white-space:nowrap">${iso(o.created)}</td><td class="${o.find==='Malicious'?'mal':''}">${o.find}</td></tr>`).join('')||'<tr><td colspan=7 class="muted" style="padding-left:20px">No observables with this finding.</td></tr>'}
+   </tbody></table></div><div class="foot"><span>Showing ${rows.length?(pg-1)*per+1:0}-${Math.min(pg*per,rows.length)} of ${rows.length}</span>${pager(rows.length,pg,per,'obs')}${disp}</div>`;
+}
+
+/* ---------- AI assist ---------- */
+const chat=k=>D.chat[k]||(D.chat[k]=[]);
+function suggestions(k){
+  if(k==='home'){const c=D.inc.filter(FILTERS.critical[1]).length,o=D.inc.filter(FILTERS.overdue[1]).length;
+   return [[[`${c} critical incidents`],[`${o} overdue`],['Elevated phishing activity']],[['Assign analysts by skill match'],['Run containment playbooks'],['Generate reports']]]}
+  return [['What are the recommended containment steps?'],['Summarize the threat indicators'],['Should this be escalated?'],['Draft an incident report']];
+}
+function aiInner(k){
+  const msgs=chat(k),inc=k!=='home'&&get(k);
+  const m=(who,b,t)=>`<div class="m"><span class="ring lg"></span><div class="h"><b>${who}</b><span>${t}</span></div><div class="b">${b}</div></div>`;
+  const sug=l=>`<div class="sugs">${l.map(([x])=>`<button class="sug" data-act="aiq" data-k="${k}" data-l="${esc(x)}">${esc(x)}${I.chev}</button>`).join('')}</div>`;
+  const t0=longT(now()-3*6e4);
+  const conv=msgs.map(x=>x.me?`<div class="me">${esc(x.txt)}</div>`:x.typing?`<div class="m"><span class="ring lg"></span><div class="h"><b>${inc?'AI Assist':'Now AI Assist'}</b><span>thinking…</span></div><div class="b typing"><i></i><i></i><i></i></div></div>`:`<div class="m"><span class="ring lg"></span><div class="h"><b>${inc?'AI Assist':'Now AI Assist'}</b><span>${longT(x.t)}</span></div><div class="b">${x.html}${x.acts?.length?`<div class="acts">${x.acts.map(([l,a,arg],j)=>`<button class="btn sm ${j?'':'p'}" data-act="aiact" data-a="${a}" data-arg="${esc(arg||'')}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`:''}</div></div>`).join('');
+  let body;
+  if(inc){
+    body=m('AI Assist','I\'m your Security Operations AI. I can investigate incidents, assign analysts by skill match, run containment playbooks, and generate reports.',t0)+conv+
+      (msgs.length?(msgs.at(-1).typing?'':`<button class="sug" style="margin-top:4px;color:var(--ai-link);background:none;border:0;padding:4px 0;width:auto" data-act="sugshow" data-k="${k}">Show suggestions ${I.down}</button>${UI.sugOpen===k?sug(suggestions(k)):''}`):`<div style="margin-top:auto;padding-top:12px">${sug(suggestions(k))}</div>`);
+  }else{
+    const [a,b]=suggestions('home');
+    body=m('Now AI Assist','I\'m your Security Operations AI. I can investigate incidents! I\'m your active SOC agent for this shift.',t0)+m('Now AI Assist','I have full context on your queue',t0)+sug(a)+m('Now AI Assist','Alternatively, I can help you with',t0)+sug(b)+conv;
+  }
+  return `<div class="top"><span class="ring"></span>Now AI Assist${inc?` <span class="faint small">· ${inc.id}</span>`:''}<span style="flex:1"></span>${inc?`<button class="hbtn" style="color:var(--strong)" data-act="dbig" aria-label="${UI.drawerBig?'Shrink':'Expand'}">${I.exp}</button><button class="hbtn" style="color:var(--strong)" data-act="dclose" aria-label="Close assistant">${S('<path d="m4 4 10 10M14 4 4 14"/>',16)}</button>`:`<button class="hbtn" style="color:var(--strong)" data-act="say" data-m="Open an incident and use Ask AI Agent for a full-size assistant" aria-label="Expand">${I.exp}</button>`}</div>
+  <div class="msgs">${body}<div style="height:2px;flex:none"></div></div>
+  <form data-k="${k}" class="aiform"><button type="button" class="att" aria-label="Attach">${I.clip}</button><input placeholder="Ask Now AI Assist" aria-label="Ask Now AI Assist"><button class="snd" aria-label="Send">${I.send}</button></form>`;
+}
+function renderDrawer(){
+  const {a,arg}=route();const d=$('#drawer');
+  const on=a==='inc'&&UI.drawer===arg&&get(arg);
+  d.classList.toggle('on',!!on);d.classList.toggle('big',!!UI.drawerBig);
+  if(on){d.innerHTML=aiInner(arg);const ms=d.querySelector('.msgs');ms.scrollTop=ms.scrollHeight}
+}
+function ask(k,text){
+  const c=chat(k);UI.sugOpen=null;c.push({me:1,txt:text});c.push({typing:1});save();refreshAI(k);
+  const r=brain(k,text.toLowerCase());
+  const fin=()=>{c.pop();c.push({t:now(),html:r.html,acts:r.acts||[]});save();refreshAI(k)};
+  setTimeout(()=>{if(r.pre){c.pop();c.push({t:now(),html:r.pre});c.push({typing:1});save();refreshAI(k);setTimeout(fin,1400)}else fin()},650+Math.random()*400);
+}
+function refreshAI(k){if(k==='home'&&route().a==='home'){const s=$('#main .ai');if(s){s.innerHTML=aiInner('home');s.querySelector('.msgs').scrollTop=1e6}}else renderDrawer()}
+const li=i=>`<li><a data-act="open" data-id="${i.id}">${i.id}</a> · ${esc(i.title)} <span class="muted">(${i.state}, risk ${i.risk})</span></li>`;
+function brain(k,q){
+  const inc=k!=='home'&&get(k);
+  if(inc){
+   const mal=inc.obs.filter(o=>o.find==='Malicious'),unk=inc.obs.filter(o=>o.find==='Unknown');
+   if(/investigat|analy/.test(q)){const left=inc.pb.flatMap(s=>s.tasks).filter(t=>!t.done).length;
+     return {pre:`Analyzing ${inc.id}: ${esc(inc.cat)} with ${inc.email?'active backdoor':'suspicious activity'}. Correlating threat intel and network activity…`,
+       html:`Findings for <b>${inc.id}</b>:<ul><li>${mal.length} of ${inc.obs.length} observables are malicious${mal[0]?`, led by ${esc(mal[0].v)} (seen in ${mal[0].count} incidents)`:''}.</li><li>${inc.emailAns==='Accepted'?'The user accepted the scan link — assume the endpoint is compromised.':'No sign the user interacted with the email yet.'}</li><li>Stage: <b>${inc.state}</b>, ${left} playbook tasks remaining.</li></ul>`,acts:[['Open playbook','tab','playbook'],['Containment steps','ask','What are the recommended containment steps?']]}}
+   if(/contain|step/.test(q)){const st=[...mal.filter(o=>/URL|Domain/.test(o.type)).map(o=>`Block ${o.v} at the web proxy`),...mal.filter(o=>/IP/.test(o.type)).map(o=>`Block ${o.v} at the perimeter firewall`),inc.email?'Purge the reported email from all mailboxes':'Isolate the affected host',`Force password reset for ${inc.aff}`];
+     return {html:`For <b>${inc.id}</b> I recommend these containment steps:<ol>${st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,acts:[['Add as response tasks','addtasks',JSON.stringify(st)],['Block malicious observables','blockmal']]}}
+   if(/summar|indicator|ioc|threat/.test(q)){const g={};mal.forEach(o=>(g[o.type]=g[o.type]||[]).push(o.v));
+     return {html:`<b>${mal.length} malicious</b> and ${unk.length} unknown of ${inc.obs.length} observables.<ul>${Object.entries(g).map(([t,v])=>`<li>${esc(t)}: ${v.map(esc).join(', ')}</li>`).join('')||'<li>No malicious indicators yet.</li>'}</ul>Highest-reach indicator appears in <b>${Math.max(...inc.obs.map(o=>o.count),0)}</b> other incidents.${unk.length?` ${unk.length} unknown indicators still need enrichment.`:''}`,acts:unk.length?[['Enrich unknown observables','enrich'],['View observables','tab','observables']]:[['View observables','tab','observables']]}}
+   if(/escalat/.test(q)){const yes=inc.pri<=2||mal.length>=2;
+     return {html:yes?`Yes. Priority is ${PRI[inc.pri]} with risk score ${inc.risk}, and ${mal.length} confirmed malicious indicators${inc.emailAns==='Accepted'?' — the user also accepted the scan link':''}. Escalating to Tier 2 is recommended.`:`Not yet. Risk score is ${inc.risk} and only ${mal.length} malicious indicator(s). Keep it at Tier 1 and re-check after enrichment.`,acts:inc.esc?[]:[[yes?'Escalate to Tier 2':'Escalate anyway','escalate']]}}
+   if(/report|draft/.test(q))return {html:`<b>Incident report — ${inc.id}</b><pre style="white-space:pre-wrap;font:13px/1.5 var(--next);margin:6px 0 0" id="rep-${inc.id}">${esc(reportFor(inc))}</pre>`,acts:[['Copy report','copy','rep-'+inc.id],['Post to activity','postrep']]};
+   if(/assign/.test(q)){const a=ANALYSTS.find(x=>x[1]===inc.cat)||ANALYSTS[0];return {html:`Best skill match is <b>${a[0]}</b> (${a[1]} specialist).`,acts:[[`Assign to ${a[0]}`,'assign1',a[0]]]}}
+  }else{
+   const crit=D.inc.filter(FILTERS.critical[1]),ov=D.inc.filter(FILTERS.overdue[1]);
+   if(/critical/.test(q))return {html:crit.length?`You have <b>${crit.length}</b> critical incidents:<ul>${crit.map(li).join('')}</ul>`:'No open critical incidents assigned to you.',acts:crit.length?[['Open critical list','go','list-critical'],['Investigate '+crit[0].id,'open',crit[0].id]]:[]};
+   if(/overdue/.test(q))return {html:ov.length?`<b>${ov.length}</b> incidents are older than 24 hours:<ul>${ov.slice(0,6).map(li).join('')}</ul>`:'Nothing overdue.',acts:[['Open overdue list','go','list-overdue']]};
+   if(/phish/.test(q)){const p=D.inc.filter(FILTERS.phishing[1]);const u=p.filter(i=>i.who==='unassigned').length;
+     return {html:`Phishing is up: <b>${p.length}</b> open phishing incidents, ${u} unassigned. Three share the sender domain <b>snowsecops.omnicrosoft.com</b> and the URL <b>interbanonet.com</b>.`,acts:[['View phishing incidents','go','list-phishing'],['Block shared indicators','blockall']]}}
+   if(/assign|skill/.test(q)){const un=D.inc.filter(FILTERS.unassigned[1]);if(!un.length)return {html:'Every incident is assigned.'};
+     const plan=un.map(i=>[i.id,(ANALYSTS.find(a=>a[1]===i.cat)||ANALYSTS[5])[0]]);
+     return {html:`Skill-matched assignments for ${un.length} unassigned incidents:<ul>${plan.map(([id,a])=>`<li>${id} → <b>${a}</b> <span class="muted">(${esc(get(id).cat)})</span></li>`).join('')}</ul>`,acts:[['Apply assignments','assignall',JSON.stringify(plan)],['Assign critical ones to me','assignme']]}}
+   if(/contain|playbook/.test(q)){const t=D.inc.filter(i=>i.who===ME&&i.pri<=2&&['Draft','Analysis'].includes(i.state));
+     return {html:t.length?`${t.length} high-priority incidents are still before containment:<ul>${t.map(li).join('')}</ul>Running containment completes their Analysis stage and moves them to Contain.`:'All high-priority incidents are already in containment or later.',acts:t.length?[['Run containment','runcontain',JSON.stringify(t.map(i=>i.id))]]:[]}}
+   if(/report/.test(q))return {html:`<pre style="white-space:pre-wrap;font:13px/1.5 var(--next);margin:0" id="rep-home">${esc(shiftReport())}</pre>`,acts:[['Copy report','copy','rep-home']]};
+   const m=q.match(/sir0*(\d{3,})/);if(m){const i=get('SIR0200'+m[1].slice(-3));if(i)return {html:`<ul>${li(i)}</ul>`,acts:[['Open incident','open',i.id]]}}
+  }
+  return {html:`I can help with: ${inc?'investigating this incident, containment steps, threat indicator summaries, escalation, incident reports and analyst assignment':'critical and overdue incidents, phishing trends, skill-matched assignment, containment playbooks and shift reports'}.`};
+}
+function reportFor(i){const mal=i.obs.filter(o=>o.find==='Malicious');return `Summary: ${i.sum}
+Category: ${i.cat} · Priority: ${PRI[i.pri]} · Risk: ${i.risk}
+State: ${i.state} · Assigned: ${i.who}${i.esc?' · Escalated to Tier 2':''}
+Affected user(s): ${i.affUsers.join(', ')}
+Indicators: ${mal.map(o=>o.v).join(', ')||'none confirmed'}
+Playbook: ${i.pb.flatMap(s=>s.tasks).filter(t=>t.done).length}/${i.pb.flatMap(s=>s.tasks).length} tasks complete
+Next step: ${(i.pb.find(s=>s.tasks.some(t=>!t.done))||{name:'none'}).name}`}
+function shiftReport(){const m=mine();const by=s=>m.filter(i=>i.state===s).length;return `Shift report — ${ME}, ${new Date().toLocaleDateString()}
+Open: ${m.filter(isOpen).length} · Closed: ${by('Closed')} · Critical open: ${D.inc.filter(FILTERS.critical[1]).length}
+In analysis: ${by('Analysis')} · Containment: ${by('Contain')} · Eradication: ${by('Eradicate')}
+Overdue (>24h): ${D.inc.filter(FILTERS.overdue[1]).length}
+Unassigned in queue: ${D.inc.filter(FILTERS.unassigned[1]).length}`}
+
+/* ---------- actions ---------- */
+const A={
+ go:d=>{UI.menu=false;go(d.to)},
+ say:d=>toast(d.m),
+ open:d=>{UI.list.preview=null;openInc(d.id)},
+ closetab:(d,e)=>{e.stopPropagation();D.tabs=D.tabs.filter(x=>x!==d.id);if(UI.drawer===d.id)UI.drawer=null;save();route().arg===d.id?go('home'):render()},
+ page:d=>{UI.pages[d.k]=+d.p;render()},
+ sort:d=>{const L=UI.list;L.dir=L.sort===d.k?-L.dir:1;L.sort=d.k;render()},
+ preview:(d,e)=>{if(e.target.closest('input,a'))return;UI.list.preview=UI.list.preview===d.id?null:d.id;UI.pages.pobs=1;render()},
+ pvicon:(d,e)=>{e.stopPropagation();UI.list.preview=UI.list.preview===d.id?null:d.id;UI.pages.pobs=1;render()},
+ pcancel:()=>{UI.list.preview=null;render()},
+ pupdate:d=>{const i=get(d.id);applyForm(i,new FormData($('#pform')));toast(`${i.id} updated`);render()},
+ sel:(d,e)=>{e.stopPropagation();const s=UI.list.sel;s.has(d.id)?s.delete(d.id):s.add(d.id);render()},
+ selall:()=>{const rows=[...document.querySelectorAll('[data-act=sel]')].map(x=>x.dataset.id);const s=UI.list.sel;const all=rows.every(r=>s.has(r));rows.forEach(r=>all?s.delete(r):s.add(r));render()},
+ bulk:d=>{const n=UI.list.sel.size;UI.list.sel.forEach(id=>{const i=get(id);if(d.op==='me'){i.who=ME;log(i,`Assigned to ${ME}`)}else{i.state='Closed';i.pb.forEach(s=>s.tasks.forEach(t=>t.done=true));log(i,'Closed in bulk')}});UI.list.sel.clear();save();toast(d.op==='me'?`${n} incidents assigned to you`:`${n} incidents closed`);render()},
+ clearq:()=>{UI.list.q='';render()},
+ refresh:()=>{toast('Refreshed');render()},
+ itab:d=>{const id=route().arg;D.itab[id]=d.t;UI.pages.obs=1;UI.pages.act=1;UI.obsSel.clear();UI.obsMenu=false;UI.menu=false;save();render();$('#main').scrollTo({top:0})},
+ rail:d=>{const id=route().arg;if(d.t==='overview'&&(D.itab[id]||'overview')==='overview')return;if(d.t==='rtask')return A.addtask({id});if(d.t==='reports'){UI.drawer=id;render();return ask(id,'Draft an incident report')}if(d.t==='pir'){const i=get(id);UI.stageOpen[id+4]=true;return A.itab({t:'playbook'})}if(d.t==='relrec')return A.itab({t:'relusers'});A.itab(d)},
+ qtab:d=>{UI.qtab=d.t;render()},
+ morefld:()=>{UI.more=!UI.more;render()},
+ post:d=>{const ta=$('#cm-'+d.k);const v=ta.value.trim();if(!v){ta.focus();return}const i=get(d.id);i.act.unshift({who:ME+' (you)',t:now(),txt:v});i.updated=now();save();toast('Comment posted');render()},
+ ask:d=>{UI.drawer=d.id;render()},
+ aiq2:d=>{UI.drawer=d.id;render();ask(d.id,d.q)},
+ dclose:()=>{UI.drawer=null;UI.drawerBig=false;render()},
+ dbig:()=>{UI.drawerBig=!UI.drawerBig;renderDrawer()},
+ sugshow:d=>{UI.sugOpen=UI.sugOpen===d.k?null:d.k;refreshAI(d.k)},
+ aiq:d=>ask(d.k,d.l),
+ aiact:d=>aiAct(d.k,d.a,d.arg),
+ more:()=>{UI.menu=!UI.menu;render()},
+ assignme:d=>{const i=get(d.id);i.who=ME;log(i,`Assigned to ${ME}`);UI.menu=false;save();toast('Assigned to you');render()},
+ escalate:d=>{escalate(get(d.id));UI.menu=false;render()},
+ cancelinc:d=>{UI.menu=false;modal(`<h2>Cancel ${d.id}?</h2><p>The incident moves to Cancelled and leaves your open queue. You can reopen it from Details.</p><div class="ft"><button class="btn w" data-act="mclose">Keep open</button><button class="btn p" style="background:var(--crit);border-color:var(--crit)" data-act="cancelok" data-id="${d.id}">Cancel incident</button></div>`)},
+ cancelok:d=>{const i=get(d.id);log(i,`State moved from ${i.state} to Cancelled`);i.state='Cancelled';save();closeModal();toast(`${i.id} cancelled`);render()},
+ mclose:closeModal,
+ cfupdate:d=>{const i=get(d.id);const f=$('#dform');if(f){applyForm(i,new FormData(f));toast(`${i.id} updated`)}else{i.updated=now();save();toast(`${i.id} saved`)}render()},
+ emailans:d=>{const i=get(d.id);i.emailAns=d.v;log(i,`User ${d.v.toLowerCase()} the security scan request`);if(d.v==='Accepted'){i.risk=Math.min(100,i.risk+3);i.tags.includes('User clicked')||i.tags.push('User clicked')}save();toast(`Recorded: user ${d.v.toLowerCase()}`);render()},
+ addtag:d=>modal(`<h2>Add tag to ${d.id}</h2><input class="box" id="tagv" placeholder="e.g. Finance, VIP, Campaign-Q4"><div class="ft"><button class="btn w" data-act="mclose">Cancel</button><button class="btn p" data-act="tagok" data-id="${d.id}">Add</button></div>`),
+ tagok:d=>{const v=$('#tagv').value.trim();if(!v)return;get(d.id).tags.push(v);save();closeModal();render()},
+ rmtag:d=>{get(d.id).tags.splice(+d.k,1);save();render()},
+ addtask:d=>{const i=get(d.id);const cur=i.pb.findIndex(s=>s.tasks.some(t=>!t.done));const def=d.s!=null?+d.s:Math.max(cur,0);modal(`<h2>Add response task · ${i.id}</h2><label class="lbl">Task</label><input class="box" id="tk" placeholder="What needs to happen?"><label class="lbl">Stage</label><select class="box" id="ts">${i.pb.map((s,k)=>`<option value="${k}" ${k===def?'selected':''}>${s.name}</option>`).join('')}</select><label class="lbl">Assign to</label><select class="box" id="ta">${[ME,...ANALYSTS.map(a=>a[0])].map(a=>`<option>${a}</option>`).join('')}</select><div class="ft"><button class="btn w" data-act="mclose">Cancel</button><button class="btn p" data-act="taskok" data-id="${i.id}">Add task</button></div>`)},
+ taskok:d=>{const t=$('#tk').value.trim();if(!t){$('#tk').focus();return}const i=get(d.id),s=+$('#ts').value;addTask(i,s,t,$('#ta').value);closeModal();toast('Response task added');if((D.itab[i.id]||'overview')!=='observables')D.itab[i.id]='playbook';UI.stageOpen[i.id+s]=true;save();render()},
+ stage:d=>{UI.stageOpen[d.k]=d.o!=='1';render()},
+ tdone:d=>{const i=get(d.id),t=i.pb[+d.s].tasks[+d.t];t.done=!t.done;t.upd=now();if(t.kind==='question'&&t.done&&!t.ans)t.ans='Yes';log(i,`${t.done?'Completed':'Reopened'} task: ${t.t}`,ME+' (you)');advance(i);save();render()},
+ tans:d=>{const i=get(d.id),t=i.pb[+d.s].tasks[+d.t];t.ans=d.v;t.done=true;t.upd=now();log(i,`Answered "${t.t}": ${d.v}`,ME+' (you)');advance(i);save();render()},
+ tbtn:d=>{const id=d.id;D.itab[id]=d.b==='View Observables'?'observables':d.b==='Review Email'?'overview':'details';save();render();$('#main').scrollTo({top:0})},
+ obssel:d=>{const k=+d.k;UI.obsSel.has(k)?UI.obsSel.delete(k):UI.obsSel.add(k);render()},
+ obsall:()=>{const ks=[...document.querySelectorAll('[data-act=obssel]')].map(x=>+x.dataset.k);const all=ks.every(k=>UI.obsSel.has(k));ks.forEach(k=>all?UI.obsSel.delete(k):UI.obsSel.add(k));render()},
+ obsmenu:()=>{UI.obsMenu=!UI.obsMenu;render()},
+ obsop:d=>{const i=get(d.id);obsOp(i,[...UI.obsSel],d.op);UI.obsSel.clear();UI.obsMenu=false;save();render()},
+ resetpw:d=>{const i=get(d.id);log(i,`Forced password reset for ${d.u}`,ME+' (you)');save();toast(`Password reset sent to ${d.u}`);render()},
+ newinc:()=>modal(`<h2>New security incident</h2><label class="lbl">Short description</label><input class="box" id="ni-t" placeholder="e.g. Suspicious login from new device"><label class="lbl">Category</label><select class="box" id="ni-c">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><label class="lbl">Priority</label><select class="box" id="ni-p">${Object.entries(PRI).map(([k,v])=>`<option value="${k}" ${k==='3'?'selected':''}>${v}</option>`).join('')}</select><label class="lbl">Observable (optional)</label><input class="box" id="ni-o" placeholder="IP, URL, hash…"><div class="ft"><button class="btn w" data-act="mclose">Cancel</button><button class="btn p" data-act="niok">Create</button></div>`),
+ niok:()=>{const t=$('#ni-t').value.trim();if(!t){$('#ni-t').focus();return}const p=+$('#ni-p').value,c=$('#ni-c').value;const i=mk(D.next++,p,c,t,'Draft',0,p===1?90:p===2?75:50,ME);i.act=[];i.obs=[];const o=$('#ni-o').value.trim();if(o)i.obs.push({v:o,type:/^\d+\.\d+/.test(o)?'IP address (V4)':/\./.test(o)?'Domain':'Unknown',find:'Unknown',count:1,blocked:false,created:now()});log(i,`Incident created by ${ME}`);D.inc.unshift(i);closeModal();toast(`${i.id} created`);openInc(i.id,'overview')},
+ notif:()=>{D.notif=0;save();toast('6 notifications marked as read');render()},
+ umenu:()=>$('#umenu').classList.toggle('on'),
+ reset:()=>{try{localStorage.removeItem(KEY)}catch(e){}D=seed();UI.drawer=null;$('#umenu').classList.remove('on');toast('Demo data reset');go('home')}
+};
+function applyForm(i,f){const o=Object.fromEntries(f.entries());const before=JSON.stringify([i.pri,i.who,i.state,i.cat]);
+ if(o.pri)i.pri=+Object.keys(PRI).find(k=>PRI[k]===o.pri);['sum','req','ci','aff','loc','cat','who','title','sub','state'].forEach(k=>{if(o[k]!=null)i[k]=o[k]});if(o.risk!=null)i.risk=Math.max(0,Math.min(100,+o.risk||0));
+ if(before!==JSON.stringify([i.pri,i.who,i.state,i.cat]))log(i,`Updated: priority ${PRI[i.pri]}, assigned ${i.who}, state ${i.state}`,ME+' (you)');else i.updated=now();save()}
+function addTask(i,s,t,asg){i.pb[s].tasks.push({id:'SIT00'+(10400+Math.floor(Math.random()*500)),t,d:t,kind:'task',btn:'',auto:false,done:false,ans:'',asg:asg||ME,upd:now()});log(i,`Response task added to ${i.pb[s].name}: ${t}`,ME+' (you)')}
+function obsOp(i,ks,op){
+ if(op==='enrich'){let m=0;ks.forEach(k=>{const o=i.obs[k];if(o.find==='Unknown'){o.find=(o.v.length+k)%3===0?'Malicious':'Benign';if(o.find==='Malicious')m++}});log(i,`Threat intel enrichment on ${ks.length} observables: ${m} new malicious`);toast(`Enriched ${ks.length} · ${m} malicious found`)}
+ else if(op==='block'){ks.forEach(k=>i.obs[k].blocked=true);log(i,`Blocked ${ks.length} observables at firewall / proxy`);toast(`${ks.length} observables blocked`)}
+ else{ks.forEach(k=>i.obs[k].find=op);log(i,`Marked ${ks.length} observables as ${op}`,ME+' (you)');toast(`${ks.length} marked ${op}`)}}
+function escalate(i){if(i.esc)return toast('Already escalated');i.esc=true;i.tags.includes('Escalated')||i.tags.push('Escalated');log(i,'Escalated to Tier 2 (IR on-call: Odessa Segal)');save();toast(`${i.id} escalated to Tier 2`)}
+function aiAct(k,a,arg){
+ const i=k!=='home'&&get(k);const say=h=>{chat(k).push({t:now(),html:h});save();refreshAI(k)};
+ switch(a){
+  case 'go':go(arg);break;
+  case 'open':openInc(arg,'overview');break;
+  case 'ask':ask(k,arg);break;
+  case 'tab':D.itab[k]=arg;save();render();break;
+  case 'addtasks':JSON.parse(arg).forEach(t=>addTask(i,1,t));save();say(`Added containment tasks to the Contain stage of ${i.id}.`);D.itab[k]='playbook';UI.stageOpen[k+1]=true;render();break;
+  case 'blockmal':{const ks=i.obs.map((o,x)=>o.find==='Malicious'&&!o.blocked?x:-1).filter(x=>x>=0);obsOp(i,ks,'block');save();say(ks.length?`Blocked ${ks.length} malicious observables.`:'All malicious observables are already blocked.');render();break}
+  case 'enrich':{const ks=i.obs.map((o,x)=>o.find==='Unknown'?x:-1).filter(x=>x>=0);obsOp(i,ks,'enrich');save();say(`Enrichment complete: ${i.obs.filter(o=>o.find==='Malicious').length} malicious, ${i.obs.filter(o=>o.find==='Benign').length} benign, ${i.obs.filter(o=>o.find==='Unknown').length} unknown.`);render();break}
+  case 'escalate':escalate(i);say(`${i.id} is escalated to Tier 2. Odessa Segal (IR on-call) has been notified.`);render();break;
+  case 'copy':{const el=document.getElementById(arg);navigator.clipboard?.writeText(el?.textContent||'').then(()=>toast('Report copied'),()=>toast('Copy blocked — select the text instead'));break}
+  case 'postrep':log(i,reportFor(i),'Now AI Assist');save();say('Report posted to the activity stream.');render();break;
+  case 'assign1':i.who=arg;log(i,`Assigned to ${arg} by AI skill match`);save();say(`Assigned to ${esc(arg)}.`);render();break;
+  case 'assignall':JSON.parse(arg).forEach(([id,a])=>{const x=get(id);if(x&&x.who==='unassigned'){x.who=a;log(x,`Assigned to ${a} by AI skill match`)}});save();say('Assignments applied. The unassigned queue is clear.');render();break;
+  case 'assignme':{const c=D.inc.filter(x=>FILTERS.unassigned[1](x)&&x.pri===1);c.forEach(x=>{x.who=ME;log(x,`Assigned to ${ME}`)});save();say(`${c.length} critical incidents assigned to you.`);render();break}
+  case 'runcontain':{const ids=JSON.parse(arg);ids.forEach(id=>{const x=get(id);x.pb[0].tasks.forEach(t=>{t.done=true;if(t.kind==='question')t.ans='Yes'});log(x,'Containment playbook run by Now AI Assist');advance(x)});save();say(`Containment started for ${ids.length} incidents. They're now in the Contain stage.`);render();break}
+  case 'blockall':{let n=0;D.inc.filter(FILTERS.phishing[1]).forEach(x=>x.obs.forEach(o=>{if(/interbanonet|omnicrosoft/.test(o.v)&&!o.blocked){o.blocked=true;n++}}));save();say(`Blocked ${n} shared indicators across phishing incidents.`);break}
+ }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(!e.target.closest('#umenu')&&!e.target.closest('[data-act=umenu]'))$('#umenu').classList.remove('on');
+  if(!el){if(UI.menu||UI.obsMenu){UI.menu=false;UI.obsMenu=false;render()}return}
+  if(el.tagName==='SELECT')return;
+  const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el.dataset,e,el)}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.act==='obsf'){UI.obsFilter=e.target.value;UI.pages.obs=1;render()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('.aiform');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(v)ask(f.dataset.k,v)});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='lq'){UI.list.q=t.value;UI.pages.list=1;const pos=t.selectionStart;render();const n=$('#lq');n.focus();n.setSelectionRange(pos,pos)}
+  if(t.dataset.post){const b=document.getElementById(t.dataset.post);b&&b.classList.toggle('ok',!!t.value.trim())}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#umenu').classList.remove('on');if(UI.list.preview){UI.list.preview=null;render()}}
+  if(e.key==='Enter'&&$('#modal').classList.contains('on')&&e.target.tagName==='INPUT'){const b=$('#dlg .btn.p');b&&b.click()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+addEventListener('hashchange',()=>{UI.menu=false;UI.obsMenu=false;UI.obsSel.clear();UI.pages.list=1;UI.more=false;render()});
+render();
+}
+</script>
+</body>
+</html>

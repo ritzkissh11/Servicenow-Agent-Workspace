@@ -8,6 +8,10 @@ A working, single-file HTML prototype of a Security Operations agent workspace, 
 Open `index.html` in a browser. There is no build step and nothing to install.
 Fonts (Lato, Source Sans 3) load from Google Fonts.
 
+## Logo
+
+The header shows a placeholder ("LOGO"). To use your own logo, put an SVG named `logo.svg` in the same folder as `index.html`; the header picks it up automatically and shows it 19px tall.
+
 ## What works
 
 - **Dashboard** with live KPI cards, a "Currently working on" table, an incidents-by-state donut and a closed-incidents bar chart

@@ -29,11 +29,11 @@ a{color:var(--link);text-decoration:none;cursor:pointer}a:hover{text-decoration:
 svg.i{width:18px;height:18px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.s{width:14px;height:14px}
 #app{display:grid;grid-template:"hd hd" 36px "rail tabs" 37px "rail main" 1fr/36px 1fr;height:100%}
-#hd{grid-area:hd;background:var(--hd);color:#fff;display:flex;align-items:center;padding:0 8px 0 12px;gap:6px}
-.logo{font-size:18px;letter-spacing:.2px;cursor:pointer;margin-right:auto}
-.hbtn{background:none;border:0;color:#fff;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:30px;border-radius:4px;gap:2px;padding:0 4px}
-.hbtn:hover{background:#38545a}
-.badge{position:absolute;top:2px;right:4px;background:#d63c3c;color:#fff;font-size:8px;border-radius:5px;padding:0 3px;line-height:11px}
+#hd{grid-area:hd;background:var(--hd);color:#fff;display:flex;align-items:center;padding:0 12px;gap:16px}
+.logo{font-size:18px;letter-spacing:.2px;cursor:pointer;margin-right:auto;display:flex;align-items:center;height:36px}.logo img{height:19px;width:auto;display:block}
+.hbtn{background:none;border:0;color:#fff;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:0;border-radius:3px;gap:2px;padding:0;outline-offset:3px}.hbtn svg.i{width:18px;height:18px}.hbtn.bell{width:22px;justify-content:flex-start}.hbtn.av svg.i{width:20px;height:20px}.hbtn.av svg.s{width:10px;height:10px}
+.hbtn:hover{background:none;color:#cfe3e1}#drawer .hbtn{width:28px;height:28px}#drawer .hbtn:hover,.ai .top .hbtn:hover{background:#e4e6e7;color:var(--strong)}
+.badge{position:absolute;top:-2px;left:10px;min-width:11px;height:10px;background:#d63c3c;color:#fff;font-size:8px;line-height:10px;border-radius:5px;padding:0 2px;text-align:center}
 #rail{grid-area:rail;background:var(--rail);display:flex;flex-direction:column;align-items:center}
 #rail button{width:36px;height:36px;border:0;background:none;color:#d7dede;cursor:pointer;display:grid;place-items:center}
 #rail button.on{background:var(--rail-on);color:#fff}
@@ -135,9 +135,9 @@ textarea.box{resize:vertical;min-height:52px}
 .typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7c8a8b;margin-right:3px;animation:bl 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
-#drawer{position:fixed;top:129px;right:60px;bottom:0;width:404px;max-width:calc(100vw - 48px);box-shadow:0 4px 24px rgba(0,0,0,.16);z-index:20;border-radius:8px 8px 0 0;display:none;background:#f3f4f4}
+#drawer{position:fixed;top:136px;right:60px;height:min(670px,calc(100vh - 152px));width:404px;max-width:calc(100vw - 48px);box-shadow:0 4px 24px rgba(0,0,0,.16);z-index:20;border-radius:8px;display:none;background:#f3f4f4;overflow:hidden}
 #drawer.on{display:flex}
-#drawer.big{top:73px;right:0;width:min(760px,100vw - 40px)}
+#drawer.big{top:73px;right:0;height:auto;bottom:0;border-radius:8px 0 0 0;width:min(760px,100vw - 40px)}
 #drawer .top{padding:14px 14px 10px}
 /* ---------- list (Classic) ---------- */
 .lwrap{display:grid;grid-template:"back back" auto "nav main" 1fr/208px minmax(0,1fr);height:100%}
@@ -257,8 +257,8 @@ textarea.box{resize:vertical;min-height:52px}
 .qtabs button.on{color:var(--tab);border-bottom-color:var(--tab)}
 .qbox{border:1px solid var(--line2);padding:8px}
 .atb{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin:10px 0;color:var(--t2)}
-.cf .top{border-top:0;padding:14px 20px 0}
-.cwrap{margin:4px 16px 16px;padding:8px}
+.cf .top{border-top:0;padding:14px 12px 0}
+.cwrap{margin:4px 12px 16px;padding:8px}
 .cwrap .tlc{padding:12px 12px 6px;margin-bottom:8px}
 .cgrid{display:grid;grid-template-columns:64px minmax(0,1fr) 26px;gap:8px;align-items:stretch}
 .cgrid .vnav{font-family:var(--next)}
@@ -287,12 +287,12 @@ textarea.box{resize:vertical;min-height:52px}
 <body>
 <div id="app">
   <header id="hd">
-    <div class="logo" data-act="go" data-to="home" role="link" aria-label="Home">LOGO</div>
-    <button class="hbtn" data-act="go" data-to="list-all" aria-label="Search incidents"><svg class="i"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></button>
-    <button class="hbtn opt" data-act="say" data-m="Softphone: no active calls" aria-label="Phone"><svg class="i"><path d="M4 3h3l1.5 4-2 1.2a8 8 0 0 0 3.3 3.3L11 9.5l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 2.5 4.6 1.5 1.5 0 0 1 4 3z"/></svg></button>
-    <button class="hbtn opt" data-act="say" data-m="Inbox is empty" aria-label="Inbox"><svg class="i"><path d="M2.5 10.5 4.5 4h9l2 6.5V15h-13zM2.5 10.5h4l1 2h3l1-2h4"/></svg></button>
-    <button class="hbtn" data-act="notif" aria-label="Notifications"><svg class="i"><path d="M5 13V8.5a4 4 0 0 1 8 0V13l1.5 1.5h-11zM7.5 16.5h3"/></svg><span class="badge" id="nbadge">6</span></button>
-    <button class="hbtn" data-act="umenu" aria-label="User menu"><svg class="i"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="7.2" r="2.4"/><path d="M4.4 14c1.1-1.8 2.7-2.6 4.6-2.6s3.5.8 4.6 2.6"/></svg><svg class="i s"><path d="m4 6 3.5 3.5L11 6"/></svg></button>
+    <div class="logo" id="logo" data-act="go" data-to="home" role="link" aria-label="Home"><span class="ltxt">LOGO</span></div>
+    <button class="hbtn" data-act="go" data-to="list-all" aria-label="Search incidents"><svg class="i" viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></button>
+    <button class="hbtn" data-act="say" data-m="Softphone: no active calls" aria-label="Phone"><svg class="i" viewBox="0 0 18 18"><path d="M4 3h3l1.5 4-2 1.2a8 8 0 0 0 3.3 3.3L11 9.5l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 2.5 4.6 1.5 1.5 0 0 1 4 3z"/></svg></button>
+    <button class="hbtn" data-act="say" data-m="Inbox is empty" aria-label="Inbox"><svg class="i" viewBox="0 0 18 18"><path d="M2.5 10.5 4.5 4h9l2 6.5V15h-13zM2.5 10.5h4l1 2h3l1-2h4"/></svg></button>
+    <button class="hbtn bell" data-act="notif" aria-label="Notifications"><svg class="i" viewBox="0 0 18 18" style="margin-top:2px"><path d="M5 13V8.5a4 4 0 0 1 8 0V13l1.5 1.5h-11zM7.5 16.5h3"/></svg><span class="badge" id="nbadge">6</span></button>
+    <button class="hbtn av" data-act="umenu" aria-label="User menu"><svg class="i" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="7.2" r="2.4"/><path d="M4.4 14c1.1-1.8 2.7-2.6 4.6-2.6s3.5.8 4.6 2.6"/></svg><svg class="i s" viewBox="0 0 15 15"><path d="m4 6 3.5 3.5L11 6"/></svg></button>
   </header>
   <nav id="rail">
     <button id="rhome" data-act="go" data-to="home" aria-label="Home"><svg class="i"><path d="M3 8.5 9 3.5l6 5V15h-4.2v-4H7.2v4H3z"/></svg></button>
@@ -898,6 +898,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#um
   if(e.key==='Enter'&&$('#modal').classList.contains('on')&&e.target.tagName==='INPUT'){const b=$('#dlg .btn.p');b&&b.click()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 addEventListener('hashchange',()=>{UI.menu=false;UI.obsMenu=false;UI.obsSel.clear();UI.pages.list=1;UI.more=false;render()});
+{const im=new Image();im.alt="";im.onload=()=>{const l=document.getElementById("logo");l.textContent="";l.append(im)};im.src="logo.svg"}
 render();
 }
 </script>

@@ -270,6 +270,18 @@ textarea.box{resize:vertical;min-height:52px}
 .cbody>.l{display:flex;flex-direction:column}.cbody.obs>.l>.scroll{flex:1}
 .cbody{grid-template-columns:minmax(0,1fr) minmax(300px,480px)}.cbody.wide{grid-template-columns:minmax(0,1fr) 316px}
 .cbody.obs>.l{padding:20px 0 0}
+.pbhead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:8px;position:relative}
+.pbchips{display:flex;flex-wrap:wrap;gap:4px 0}
+.pbpop{position:absolute;right:0;top:38px;width:min(480px,calc(100vw - 32px));background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:15;font-family:var(--classic)}
+.pbt{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 16px;border-bottom:1px solid var(--line2)}
+.pbt h4{margin:0;font-size:20px;line-height:26px;font-weight:600;color:var(--strong)}
+.pbx{all:unset;cursor:pointer;color:var(--t2);display:grid;place-items:center;width:28px;height:28px;border-radius:4px}.pbx:hover{background:var(--sub)}.pbx:focus-visible{outline:2px solid var(--accent)}
+.pbl{max-height:min(330px,55vh);overflow:auto;padding:4px 0}
+.pbr{display:flex;align-items:center;gap:10px;padding:0 20px 0 14px;height:38px;cursor:pointer;color:var(--strong);font-size:14px}
+.pbr:nth-child(even){background:var(--sub)}.pbr:hover{background:var(--sel)}.pbr.on span{font-weight:600}
+.pbr input{width:15px;height:15px}
+.pbf{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line2)}
+.pbf .btn{min-height:28px}
 /* modal + toast */
 #modal{position:fixed;inset:0;background:rgba(20,30,30,.45);display:none;place-items:center;z-index:50;padding:16px}
 #modal.on{display:grid}
@@ -362,6 +374,29 @@ const TD={
  'Complete post incident review':'Capture root cause, timeline and lessons learned.',
  'Close incident with resolution notes':'Record resolution notes and close the incident.'
 };
+const PLAYBOOKS=['Phishing Playbook','Malware Playbook','Denial of Service Playbook','Policy Violation Playbook','Reconnaissance Playbook','Rogue Server or Service Playbook','Spam Playbook','Unauthorized Access  Playbook'];
+const CAT_PB={'Phishing':'Phishing Playbook','Malware':'Malware Playbook','Unauthorized Access':'Unauthorized Access  Playbook','Failed Login':'Unauthorized Access  Playbook','Policy Violation':'Policy Violation Playbook','Others':'Reconnaissance Playbook'};
+const PBT={
+ 'Phishing Playbook':{Analysis:[['Acknowledge receipt of the incident to the submitting user','action','Review Email'],['Check if there are any malicious observables','question','View Observables']],Contain:[['Block malicious URLs at the web proxy'],['Quarantine the email from all mailboxes']],Eradicate:[['Remove payload from affected endpoints'],['Reset credentials of affected users']],Recover:[['Restore endpoints from clean image'],['Confirm normal mail flow']]},
+ 'Malware Playbook':{Analysis:[['Identify the malware family and file hashes'],['Check if there are any malicious observables','question','View Observables']],Contain:[['Isolate infected endpoints from the network']],Eradicate:[['Remove malware and persistence mechanisms']],Recover:[['Restore endpoints from clean image']]},
+ 'Denial of Service Playbook':{Analysis:[['Confirm the traffic anomaly and the targeted service']],Contain:[['Enable rate limiting and upstream scrubbing']],Recover:[['Restore normal service capacity']]},
+ 'Policy Violation Playbook':{Analysis:[['Confirm which policy was breached']],Contain:[['Revoke the unsanctioned access or app']],Recover:[['Notify HR and compliance of the outcome']]},
+ 'Reconnaissance Playbook':{Analysis:[['Identify the scanning source and scope']],Contain:[['Block scanning sources at the perimeter']]},
+ 'Rogue Server or Service Playbook':{Analysis:[['Locate the rogue server or service']],Contain:[['Disconnect the rogue asset from the network']],Eradicate:[['Decommission the rogue asset']]},
+ 'Spam Playbook':{Analysis:[['Review the spam sample and sender']],Contain:[['Block the sender domain at the mail gateway']],Eradicate:[['Purge the spam from all mailboxes']]},
+ 'Unauthorized Access  Playbook':{Analysis:[['Review sign-in logs for the affected account'],['Check if there are any malicious observables','question','View Observables']],Contain:[['Disable compromised accounts']],Eradicate:[['Reset credentials and revoke active sessions']],Recover:[['Restore access and monitor for 24 hours']]}
+};
+Object.assign(TD,{'Identify the malware family and file hashes':'Match the sample against threat intel to name the family.','Isolate infected endpoints from the network':'Use EDR network isolation on every infected host.','Remove malware and persistence mechanisms':'Delete binaries, scheduled tasks and registry run keys.','Confirm the traffic anomaly and the targeted service':'Check traffic baselines and identify the targeted endpoint.','Enable rate limiting and upstream scrubbing':'Turn on rate limits and engage the ISP scrubbing service.','Restore normal service capacity':'Scale the service back and lift temporary limits.','Confirm which policy was breached':'Match the activity to the acceptable-use policy clause.','Revoke the unsanctioned access or app':'Remove the app or access and record the change.','Notify HR and compliance of the outcome':'Share findings with HR and compliance for follow-up.','Identify the scanning source and scope':'Find which hosts and ports were probed and from where.','Block scanning sources at the perimeter':'Add the scanning IPs to the perimeter block list.','Locate the rogue server or service':'Find the asset by IP, MAC and switch port.','Disconnect the rogue asset from the network':'Shut the switch port or quarantine the VLAN.','Decommission the rogue asset':'Wipe and retire the asset with its owner.','Review the spam sample and sender':'Check headers, sender reputation and volume.','Block the sender domain at the mail gateway':'Add the sender domain to the gateway block list.','Purge the spam from all mailboxes':'Search and delete the message for every recipient.','Review sign-in logs for the affected account':'Look for unusual locations, devices and times.','Reset credentials and revoke active sessions':'Force a password reset and sign the user out everywhere.','Restore access and monitor for 24 hours':'Re-enable the account and watch for repeat sign-ins.'});
+let tseq=10600;
+function pbTasks(name,stage){return (PBT[name]?.[stage]||[]).map(([t,kind,btn])=>({id:'SIT00'+(tseq++),t,d:TD[t]||'',kind:kind||'task',btn:btn||'',auto:kind==='action',done:false,ans:'',asg:ANALYSTS[tseq%ANALYSTS.length][0],upd:now(),src:name}))}
+function tagPb(inc){if(inc.pbs)return;const n=CAT_PB[inc.cat]||'Reconnaissance Playbook';inc.pbs=[n];inc.pb.forEach(s=>s.tasks.forEach(t=>{t.src=['Review','Closed'].includes(s.name)?'common':n}))}
+function setPlaybooks(inc,names){
+  const add=names.filter(n=>!inc.pbs.includes(n)),rm=inc.pbs.filter(n=>!names.includes(n));
+  inc.pb.forEach(s=>{s.tasks=s.tasks.filter(t=>!rm.includes(t.src));add.forEach(n=>s.tasks.push(...pbTasks(n,s.name)))});
+  inc.pbs=PLAYBOOKS.filter(n=>names.includes(n));
+  if(add.length||rm.length)log(inc,`Playbooks updated${add.length?` · added ${add.map(n=>n.replace(/\s+/g,' ')).join(', ')}`:''}${rm.length?` · removed ${rm.map(n=>n.replace(/\s+/g,' ')).join(', ')}`:''}`,ME+' (you)');
+  return [add.length,rm.length];
+}
 function pbFor(cat){
   const ph=cat==='Phishing';
   return [
@@ -417,11 +452,13 @@ function seed(){
    [146,2,'Phishing','Fake DocuSign envelope','Draft',7,71,'unassigned'],
    [147,3,'Policy Violation','Admin share opened to Everyone','Draft',9,55,'unassigned']
   ];
-  return {inc:R.map(r=>mk(...r)),tabs:[],chat:{},next:148,itab:{},notif:6};
+  const inc=R.map(r=>mk(...r));inc.forEach(tagPb);return {inc,tabs:[],chat:{},next:148,itab:{},notif:6};
 }
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!D.inc)D=seed();
+D.inc.forEach(i=>tagPb(i));
+tseq=Math.max(10600,...D.inc.flatMap(i=>i.pb.flatMap(st=>st.tasks.map(t=>+String(t.id).replace(/\D/g,'')||0))))+1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const get=id=>D.inc.find(i=>i.id===id);
 const isOpen=i=>i.state!=='Closed'&&i.state!=='Cancelled';
@@ -680,6 +717,10 @@ function quickNav(i){
   return `<h3>Quick Navigation</h3><div class="qtabs"><button class="${UI.qtab==='playbook'?'on':''}" data-act="qtab" data-t="playbook">Playbook</button><button class="${UI.qtab==='activity'?'on':''}" data-act="qtab" data-t="activity">Activity</button></div>
   ${UI.qtab==='playbook'?`<div class="qbox">${playbookHTML(i,true)}<div style="margin:10px 4px 2px"><a data-act="addtask" data-id="${i.id}">${I.plus} Add New Task</a></div></div>`:`<textarea class="box" id="cm-q" placeholder="Type comment" aria-label="Comment" data-post="qp"></textarea><div style="display:flex;justify-content:flex-end;margin:8px 0 12px"><button class="btn post sm" id="qp" data-act="post" data-id="${i.id}" data-k="q">Post</button></div>${i.act.slice(0,8).map((a,k)=>actHTML(a,1,k)).join('')}`}`;
 }
+function pbPicker(i){const sel=UI.pbPick.sel;
+  return `<div class="pbpop" role="dialog" aria-label="Select Playbook"><div class="pbt"><h4>Select Playbook</h4><button class="pbx" data-act="pbclose" aria-label="Close">${S('<path d="m4 4 10 10M14 4 4 14"/>',16)}</button></div>
+   <div class="pbl">${PLAYBOOKS.map(n=>`<label class="pbr ${sel.has(n)?'on':''}"><input type="checkbox" data-act="pbtoggle" data-n="${esc(n)}" ${sel.has(n)?'checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
+   <div class="pbf"><span class="muted">${sel.size} selected</span><span style="flex:1"></span><button class="btn w" data-act="pbclose">Cancel</button><button class="btn p" data-act="pbapply" data-id="${i.id}" ${sel.size?'':'disabled'}>Apply Selection</button></div></div>`}
 function playbookHTML(i,mini){
   const cur=i.pb.findIndex(s=>s.tasks.some(t=>!t.done));
   const stages=i.pb.map((s,si)=>{
@@ -687,7 +728,7 @@ function playbookHTML(i,mini){
    if(mini&&si!==Math.max(cur,0)&&!UI.stageOpen[k])return '';
    return `<div class="stage ${all?'done':''} ${si===cur?'cur':''}"><button data-act="stage" data-k="${k}" data-o="${open?1:0}" aria-expanded="${open}"><span class="rg"></span>${s.name}<span class="cnt">${done} of ${s.tasks.length} Complete</span>${open?I.up:I.down}</button>
    ${open?`<div class="tasks">${s.tasks.map((t,ti)=>`<div class="task ${t.done?'ok':''}"><div class="tt"><button class="tck ${t.done?'on':''}" data-act="tdone" data-id="${i.id}" data-s="${si}" data-t="${ti}" aria-label="${t.done?'Reopen':'Complete'} task" aria-pressed="${t.done}"></button><span>Task ${ti+1}: ${esc(t.t)}</span></div>
-     <div class="tc"><div class="ty">${t.auto?'Automated Task':'Task'} &nbsp;${t.id}</div><p>${esc(t.d||t.t)}</p>
+     <div class="tc"><div class="ty">${t.auto?'Automated Task':'Task'} &nbsp;${t.id}${i.pbs.length>1&&t.src&&t.src!=='common'?` · ${esc(t.src.replace(/\s+/g,' '))}`:''}</div><p>${esc(t.d||t.t)}</p>
      <div class="row2">${mini?'':`<span>Assigned to <a>${esc(t.asg)}</a></span><span>· ${ago(t.upd)}</span>`}<span style="flex:1"></span>
      ${t.btn?`<button class="btn sm p" data-act="tbtn" data-id="${i.id}" data-b="${t.btn}">${t.btn}</button>`:''}
      ${t.kind==='question'?`<span class="ans" style="display:inline-flex;gap:4px"><button class="btn sm w ${t.ans==='Yes'?'on':''}" data-act="tans" data-id="${i.id}" data-s="${si}" data-t="${ti}" data-v="Yes">Yes</button><button class="btn sm w ${t.ans==='No'?'on':''}" data-act="tans" data-id="${i.id}" data-s="${si}" data-t="${ti}" data-v="No">No</button></span>`:''}
@@ -695,7 +736,7 @@ function playbookHTML(i,mini){
      ${mini?'':`<div style="margin-top:12px"><a data-act="addtask" data-id="${i.id}" data-s="${si}">${I.plus} Add New Task</a></div>`}</div>`:''}</div>`}).join('');
   if(mini)return stages;
   return `<h3>Playbook</h3><div class="faint small" style="margin:12px 0 4px;font-size:11px">Selected Playbook</div>
-   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line2);padding-bottom:8px"><span class="tagc" style="font-size:14px;padding:3px 10px">${esc(i.cat)} Playbook <button data-act="say" data-m="Playbook is required for ${esc(i.cat)} incidents" aria-label="Remove playbook">✕</button></span><button class="btn ico" data-act="addtask" data-id="${i.id}" aria-label="Add task">${I.plus}</button></div>
+   <div class="pbhead"><div class="pbchips">${i.pbs.map(n=>`<span class="tagc" style="font-size:14px;padding:3px 10px">${esc(n.replace(/\s+/g,' '))} <button data-act="pbremove" data-id="${i.id}" data-n="${esc(n)}" aria-label="Remove ${esc(n.replace(/\s+/g,' '))}">✕</button></span>`).join('')||'<span class="faint">No playbook selected</span>'}</div><button class="btn ico" data-act="pbopen" data-id="${i.id}" aria-label="Select playbooks" aria-expanded="${!!(UI.pbPick&&UI.pbPick.id===i.id)}" title="Select playbooks">${I.plus}</button>${UI.pbPick&&UI.pbPick.id===i.id?pbPicker(i):''}</div>
    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px" class="muted"><span>Case Stages</span>${I.filt}</div>${stages}`;
 }
 function obsHTML(i){
@@ -804,6 +845,11 @@ const A={
  sort:d=>{const L=UI.list;L.dir=L.sort===d.k?-L.dir:1;L.sort=d.k;render()},
  preview:(d,e)=>{if(e.target.closest('input,a'))return;UI.list.preview=UI.list.preview===d.id?null:d.id;UI.pages.pobs=1;render()},
  pvicon:(d,e)=>{e.stopPropagation();UI.list.preview=UI.list.preview===d.id?null:d.id;UI.pages.pobs=1;render()},
+ pbopen:d=>{const i=get(d.id);UI.pbPick=UI.pbPick&&UI.pbPick.id===d.id?null:{id:d.id,sel:new Set(i.pbs)};render()},
+ pbclose:()=>{UI.pbPick=null;render()},
+ pbtoggle:(d,e)=>{e.stopPropagation();const s=UI.pbPick.sel;s.has(d.n)?s.delete(d.n):s.add(d.n);render()},
+ pbapply:d=>{const i=get(d.id);const [a,r]=setPlaybooks(i,[...UI.pbPick.sel]);UI.pbPick=null;save();toast(a||r?`Playbooks updated · ${i.pbs.length} selected`:'No changes');render()},
+ pbremove:d=>{const i=get(d.id);if(i.pbs.length<=1)return toast('Keep at least one playbook — add another first');setPlaybooks(i,i.pbs.filter(n=>n!==d.n));save();toast(`${d.n.replace(/\s+/g,' ')} removed`);render()},
  pcancel:()=>{UI.list.preview=null;render()},
  pupdate:d=>{const i=get(d.id);applyForm(i,new FormData($('#pform')));toast(`${i.id} updated`);render()},
  sel:(d,e)=>{e.stopPropagation();const s=UI.list.sel;s.has(d.id)?s.delete(d.id):s.add(d.id);render()},
@@ -846,10 +892,10 @@ const A={
  obsop:d=>{const i=get(d.id);obsOp(i,[...UI.obsSel],d.op);UI.obsSel.clear();UI.obsMenu=false;save();render()},
  resetpw:d=>{const i=get(d.id);log(i,`Forced password reset for ${d.u}`,ME+' (you)');save();toast(`Password reset sent to ${d.u}`);render()},
  newinc:()=>modal(`<h2>New security incident</h2><label class="lbl">Short description</label><input class="box" id="ni-t" placeholder="e.g. Suspicious login from new device"><label class="lbl">Category</label><select class="box" id="ni-c">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><label class="lbl">Priority</label><select class="box" id="ni-p">${Object.entries(PRI).map(([k,v])=>`<option value="${k}" ${k==='3'?'selected':''}>${v}</option>`).join('')}</select><label class="lbl">Observable (optional)</label><input class="box" id="ni-o" placeholder="IP, URL, hash…"><div class="ft"><button class="btn w" data-act="mclose">Cancel</button><button class="btn p" data-act="niok">Create</button></div>`),
- niok:()=>{const t=$('#ni-t').value.trim();if(!t){$('#ni-t').focus();return}const p=+$('#ni-p').value,c=$('#ni-c').value;const i=mk(D.next++,p,c,t,'Draft',0,p===1?90:p===2?75:50,ME);i.act=[];i.obs=[];const o=$('#ni-o').value.trim();if(o)i.obs.push({v:o,type:/^\d+\.\d+/.test(o)?'IP address (V4)':/\./.test(o)?'Domain':'Unknown',find:'Unknown',count:1,blocked:false,created:now()});log(i,`Incident created by ${ME}`);D.inc.unshift(i);closeModal();toast(`${i.id} created`);openInc(i.id,'overview')},
+ niok:()=>{const t=$('#ni-t').value.trim();if(!t){$('#ni-t').focus();return}const p=+$('#ni-p').value,c=$('#ni-c').value;const i=mk(D.next++,p,c,t,'Draft',0,p===1?90:p===2?75:50,ME);i.act=[];i.obs=[];const o=$('#ni-o').value.trim();if(o)i.obs.push({v:o,type:/^\d+\.\d+/.test(o)?'IP address (V4)':/\./.test(o)?'Domain':'Unknown',find:'Unknown',count:1,blocked:false,created:now()});log(i,`Incident created by ${ME}`);tagPb(i);D.inc.unshift(i);closeModal();toast(`${i.id} created`);openInc(i.id,'overview')},
  notif:()=>{D.notif=0;save();toast('6 notifications marked as read');render()},
  umenu:()=>$('#umenu').classList.toggle('on'),
- reset:()=>{try{localStorage.removeItem(KEY)}catch(e){}D=seed();UI.drawer=null;$('#umenu').classList.remove('on');toast('Demo data reset');go('home')}
+ reset:()=>{try{localStorage.removeItem(KEY)}catch(e){}D=seed();UI.pbPick=null;UI.drawer=null;$('#umenu').classList.remove('on');toast('Demo data reset');go('home')}
 };
 function applyForm(i,f){const o=Object.fromEntries(f.entries());const before=JSON.stringify([i.pri,i.who,i.state,i.cat]);
  if(o.pri)i.pri=+Object.keys(PRI).find(k=>PRI[k]===o.pri);['sum','req','ci','aff','loc','cat','who','title','sub','state'].forEach(k=>{if(o[k]!=null)i[k]=o[k]});if(o.risk!=null)i.risk=Math.max(0,Math.min(100,+o.risk||0));
@@ -885,7 +931,7 @@ function aiAct(k,a,arg){
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
   if(!e.target.closest('#umenu')&&!e.target.closest('[data-act=umenu]'))$('#umenu').classList.remove('on');
-  if(!el){if(UI.menu||UI.obsMenu){UI.menu=false;UI.obsMenu=false;render()}return}
+  if(!el){if(e.target.closest('.pbpop'))return;if(UI.menu||UI.obsMenu||UI.pbPick){UI.menu=false;UI.obsMenu=false;UI.pbPick=null;render()}return}
   if(el.tagName==='SELECT')return;
   const f=A[el.dataset.act];if(f){if(el.tagName==='A')e.preventDefault();f(el.dataset,e,el)}
 });
@@ -894,10 +940,10 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.aiform');if(!f
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='lq'){UI.list.q=t.value;UI.pages.list=1;const pos=t.selectionStart;render();const n=$('#lq');n.focus();n.setSelectionRange(pos,pos)}
   if(t.dataset.post){const b=document.getElementById(t.dataset.post);b&&b.classList.toggle('ok',!!t.value.trim())}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#umenu').classList.remove('on');if(UI.list.preview){UI.list.preview=null;render()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(UI.pbPick){UI.pbPick=null;render();return}closeModal();$('#umenu').classList.remove('on');if(UI.list.preview){UI.list.preview=null;render()}}
   if(e.key==='Enter'&&$('#modal').classList.contains('on')&&e.target.tagName==='INPUT'){const b=$('#dlg .btn.p');b&&b.click()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-addEventListener('hashchange',()=>{UI.menu=false;UI.obsMenu=false;UI.obsSel.clear();UI.pages.list=1;UI.more=false;render()});
+addEventListener('hashchange',()=>{UI.pbPick=null;UI.menu=false;UI.obsMenu=false;UI.obsSel.clear();UI.pages.list=1;UI.more=false;render()});
 {const im=new Image();im.alt="";im.onload=()=>{const l=document.getElementById("logo");l.textContent="";l.append(im)};im.src="logo.svg"}
 render();
 }

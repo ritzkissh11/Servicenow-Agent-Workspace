@@ -272,11 +272,15 @@ textarea.box{resize:vertical;min-height:52px}
 .cbody.obs>.l{padding:20px 0 0}
 .pbhead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:8px;position:relative}
 .pbchips{display:flex;flex-wrap:wrap;gap:4px 0}
-.pbpop{position:absolute;right:0;top:38px;width:min(480px,calc(100vw - 32px));background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:15;font-family:var(--classic)}
+.pbov{position:fixed;inset:0;background:rgba(20,30,30,.45);display:grid;place-items:center;z-index:45;padding:16px;animation:pbf .15s ease-out}
+.pbpop{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:var(--classic);animation:pbu .18s ease-out}
+.pbpop .pbl{flex:1}
+@keyframes pbf{from{opacity:0}}@keyframes pbu{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.pbov,.pbpop{animation:none}}
 .pbt{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 16px;border-bottom:1px solid var(--line2)}
 .pbt h4{margin:0;font-size:20px;line-height:26px;font-weight:600;color:var(--strong)}
 .pbx{all:unset;cursor:pointer;color:var(--t2);display:grid;place-items:center;width:28px;height:28px;border-radius:4px}.pbx:hover{background:var(--sub)}.pbx:focus-visible{outline:2px solid var(--accent)}
-.pbl{max-height:min(330px,55vh);overflow:auto;padding:4px 0}
+.pbl{max-height:min(330px,60vh);overflow:auto;padding:4px 0}
 .pbr{display:flex;align-items:center;gap:10px;padding:0 20px 0 14px;height:38px;cursor:pointer;color:var(--strong);font-size:14px}
 .pbr:nth-child(even){background:var(--sub)}.pbr:hover{background:var(--sel)}.pbr.on span{font-weight:600}
 .pbr input{width:15px;height:15px}
@@ -718,9 +722,9 @@ function quickNav(i){
   ${UI.qtab==='playbook'?`<div class="qbox">${playbookHTML(i,true)}<div style="margin:10px 4px 2px"><a data-act="addtask" data-id="${i.id}">${I.plus} Add New Task</a></div></div>`:`<textarea class="box" id="cm-q" placeholder="Type comment" aria-label="Comment" data-post="qp"></textarea><div style="display:flex;justify-content:flex-end;margin:8px 0 12px"><button class="btn post sm" id="qp" data-act="post" data-id="${i.id}" data-k="q">Post</button></div>${i.act.slice(0,8).map((a,k)=>actHTML(a,1,k)).join('')}`}`;
 }
 function pbPicker(i){const sel=UI.pbPick.sel;
-  return `<div class="pbpop" role="dialog" aria-label="Select Playbook"><div class="pbt"><h4>Select Playbook</h4><button class="pbx" data-act="pbclose" aria-label="Close">${S('<path d="m4 4 10 10M14 4 4 14"/>',16)}</button></div>
+  return `<div class="pbov"><div class="pbpop" role="dialog" aria-modal="true" aria-label="Select Playbook"><div class="pbt"><h4>Select Playbook</h4><button class="pbx" data-act="pbclose" aria-label="Close">${S('<path d="m4 4 10 10M14 4 4 14"/>',16)}</button></div>
    <div class="pbl">${PLAYBOOKS.map(n=>`<label class="pbr ${sel.has(n)?'on':''}"><input type="checkbox" data-act="pbtoggle" data-n="${esc(n)}" ${sel.has(n)?'checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
-   <div class="pbf"><span class="muted">${sel.size} selected</span><span style="flex:1"></span><button class="btn w" data-act="pbclose">Cancel</button><button class="btn p" data-act="pbapply" data-id="${i.id}" ${sel.size?'':'disabled'}>Apply Selection</button></div></div>`}
+   <div class="pbf"><span class="muted">${sel.size} selected</span><span style="flex:1"></span><button class="btn w" data-act="pbclose">Cancel</button><button class="btn p" data-act="pbapply" data-id="${i.id}" ${sel.size?'':'disabled'}>Apply Selection</button></div></div></div>`}
 function playbookHTML(i,mini){
   const cur=i.pb.findIndex(s=>s.tasks.some(t=>!t.done));
   const stages=i.pb.map((s,si)=>{
